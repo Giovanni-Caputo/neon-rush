@@ -1,0 +1,21 @@
+#pragma once
+
+#include "collision.h"
+
+#include <vector>
+
+namespace neon {
+struct TrackSegment {
+    double nearZ; // Extremo mais próximo do jogador ao gerar o segmento.
+};
+
+struct SceneView {
+    Point3 playerPosition;
+    const std::vector<TrackSegment>& segments;
+    const std::vector<Aabb>& obstacles;
+};
+
+// Pontos de integração a implementar pelo grupo após criar o contexto OpenGL.
+void resizeScene(int width, int height);
+void drawScene(const SceneView& scene);
+}

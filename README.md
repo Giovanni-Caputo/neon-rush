@@ -1,0 +1,25 @@
+# Neon Rush
+
+Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integrantes: Giovanni Caputo, Gabriel e Guilherme. Professor: Leonardo Henrique da Costa Longo. Entrega em 16/12/2026 até 23h59, horário de São Paulo.
+
+A Fase 0 contém contratos para a cena e módulos C++17 para colisão, estados, pontuação e menus. O executável jogável depende da integração gráfica pelos estudantes.
+
+## Compilação e testes
+
+No terminal **MSYS2 UCRT64** do Windows, a partir da pasta do projeto:
+
+```bash
+pacman -S --needed make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freeglut
+make test
+```
+
+Use GCC/G++ do UCRT64 no terminal integrado do VS Code. A compilação de testes usa C++17 e os avisos `-Wall -Wextra -Wpedantic`. Ela independe das bibliotecas gráficas e também pode ser executada com `wsl -- make test` a partir do PowerShell, com GCC e Make instalados no Ubuntu.
+
+Quando o grupo integrar `src/main.cpp` e os módulos gráficos, use `make app` no UCRT64 para vincular FreeGLUT, OpenGL e GLU. Execute com `./build/NeonRush.exe`. Use `make clean` para remover binários e objetos gerados.
+
+Para distribuir a versão Windows, inspecione `objdump -p build/NeonRush.exe | grep 'DLL Name'` e repita para as DLLs do UCRT64 identificadas. Distribua junto do executável as DLLs redistribuíveis efetivamente importadas, incluindo a do FreeGLUT e, se listadas direta ou transitivamente, as do runtime GCC e C++. Use os arquivos do mesmo ambiente UCRT64 e preserve os avisos de licença aplicáveis. OpenGL e GLU do sistema são fornecidos pelo Windows. Valide o pacote em outro computador sem o UCRT64 no PATH.
+
+## Documentação
+
+- [GDD](docs/GDD.md), [arquitetura](docs/ARQUITETURA.md) e [tarefas](docs/TAREFAS.md).
+- [Conceitos gráficos](docs/CONCEITOS_CG.md), [testes](docs/TESTES.md), [roteiro](docs/APRESENTACAO.md) e [registro de IA](docs/REGISTRO_IA.md).

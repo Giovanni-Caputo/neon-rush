@@ -1,0 +1,44 @@
+CXXFLAGS ?= -O2
+CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic
+CPPFLAGS += -Iinclude
+
+BUILD := build
+CORE := collision game ui
+CORE_OBJECTS := $(addprefix $(BUILD)/,$(addsuffix .o,$(CORE)))
+APP_SOURCES := $(filter-out $(addprefix src/,$(addsuffix .cpp,$(CORE))),$(wildcard src/*.cpp))
+APP_OBJECTS := $(patsubst src/%.cpp,$(BUILD)/%.o,$(APP_SOURCES))
+OPENGL_LIBS ?= -lfreeglut -lopengl32 -lglu32 -lm
+
+.PHONY: all test app clean
+all: $(BUILD)/neon_tests.exe
+
+test: all
+	./$(BUILD)/neon_tests.exe
+
+app:
+ifeq ($(wildcard src/main.cpp),)
+	@echo "Fase 0: src/main.cpp deve ser implementado pelo grupo." >&2
+	@exit 1
+else
+app: $(BUILD)/NeonRush.exe
+
+$(BUILD)/NeonRush.exe: $(CORE_OBJECTS) $(APP_OBJECTS)
+	$(CXX) $(LDFLAGS) $^ $(OPENGL_LIBS) $(LDLIBS) -o "$@"
+endif
+
+$(BUILD)/neon_tests.exe: $(CORE_OBJECTS) $(BUILD)/test_core.o
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o "$@"
+
+$(BUILD)/%.o: src/%.cpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c "$<" -o "$@"
+
+$(BUILD)/test_core.o: tests/test_core.cpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c "$<" -o "$@"
+
+$(BUILD):
+	mkdir -p "$@"
+
+clean:
+	rm -f $(BUILD)/*.o $(BUILD)/*.d $(BUILD)/neon_tests.exe $(BUILD)/NeonRush.exe
+
+-include $(wildcard $(BUILD)/*.d)

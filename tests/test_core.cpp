@@ -1,0 +1,123 @@
+#include "collision.h"
+#include "config.h"
+#include "frame_clock.h"
+#include "scene.h"
+#include "ui.h"
+
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+
+namespace {
+void check(bool condition, const char* description) {
+    if (!condition) {
+        std::cerr << "Falha: " << description << '\n';
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+void testCollision() {
+    using neon::Aabb;
+    using neon::overlaps;
+    const Aabb box{{0, 0, 0}, {2, 2, 2}};
+    check(!overlaps(box, {{3, 3, 3}, {4, 4, 4}}), "separacao completa");
+    check(overlaps(box, {{1, 1, 1}, {3, 3, 3}}), "sobreposicao");
+    check(overlaps(box, {{2, 0, 0}, {4, 2, 2}}), "contato de face");
+    check(overlaps(box, {{2, 2, 2}, {4, 4, 4}}), "contato de vertice");
+    check(overlaps(box, {{1, 1, 1}, {1.5, 1.5, 1.5}}), "dimensoes diferentes");
+    check(overlaps({{-5, -5, -5}, {-2, -2, -2}}, {{-3, -3, -3}, {-1, -1, -1}}),
+          "coordenadas negativas");
+    check(!overlaps(box, {{3, 0, 0}, {4, 2, 2}}), "separacao somente em X");
+    check(!overlaps(box, {{0, 3, 0}, {2, 4, 2}}), "separacao somente em Y");
+    check(!overlaps(box, {{0, 0, 3}, {2, 2, 4}}), "separacao somente em Z");
+}
+
+void testFrameClock() {
+    using namespace std::chrono_literals;
+    neon::FrameClock clock;
+    const neon::FrameClock::Clock::time_point start{};
+    clock.reset(start);
+    check(clock.tick(start + 10ms) == 0.01, "tempo de quadro em segundos");
+    check(clock.tick(start + 2s) == 0.05, "atraso longo limitado a 50 ms");
+    clock.reset(start + 5s);
+    check(clock.tick(start + 5s + 10ms) == 0.01, "retomada sem tempo acumulado");
+}
+
+void testSweptCollision() {
+    using neon::Aabb;
+    using neon::Point3;
+    using neon::overlapsDuringStep;
+    const Aabb player{{0, 0, 0}, {1, 1, 1}};
+    const Aabb obstacle{{0, 0, -5}, {1, 1, -4}};
+    const Point3 stationary{0, 0, 0};
+
+    check(overlapsDuringStep(player, stationary, obstacle, {0, 0, 7}),
+          "obstaculo atravessa jogador dentro do subpasso");
+    check(overlapsDuringStep(obstacle, {0, 0, 7}, player, stationary),
+          "colisao varrida simetrica");
+    check(overlapsDuringStep(player, stationary, obstacle, {0, 0, 4}),
+          "contato no fim do subpasso");
+    check(!overlapsDuringStep(player, stationary, obstacle, {0, 0, 3}),
+          "contato apenas em subpasso futuro");
+    check(!overlapsDuringStep(player, {0, 0, 7}, obstacle, {0, 0, 7}),
+          "mesmo deslocamento sem contato");
+    check(!overlapsDuringStep(player, stationary, {{2, 0, -5}, {3, 1, -4}}, {0, 0, 7}),
+          "obstaculo atravessa em faixa vizinha");
+    check(!overlapsDuringStep(player, {4, 0, 0}, obstacle, {0, 0, 7}),
+          "janelas de sobreposicao lateral e longitudinal disjuntas");
+    check(overlapsDuringStep(player, stationary, player, {0, 0, 7}),
+          "sobreposicao inicial");
+}
+
+void testGameAndMenu() {
+    using namespace neon;
+    Game game;
+    game.togglePause();
+    game.fatalCollision();
+    game.addDistance(10);
+    check(game.state() == GameState::Menu && game.distance() == 0, "menu inicial");
+    check(menuView(game).title == "NEON RUSH", "texto do menu");
+    check(handleMenuAction(game, MenuAction::Start).resetWorld, "iniciar solicita reset");
+    check(game.state() == GameState::Playing, "transicao para partida");
+    game.addDistance(12.5);
+    game.addDistance(-1);
+    game.addDistance(std::numeric_limits<double>::infinity());
+    game.addDistance(std::numeric_limits<double>::quiet_NaN());
+    check(!handleMenuAction(game, MenuAction::Start).resetWorld && game.distance() == 12.5,
+          "Enter durante a partida e incrementos invalidos");
+    handleMenuAction(game, MenuAction::TogglePause);
+    game.addDistance(10);
+    game.fatalCollision();
+    check(game.state() == GameState::Paused && game.distance() == 12.5, "pausa congela a regra");
+    check(menuView(game).title == "PAUSA", "texto de pausa");
+    handleMenuAction(game, MenuAction::TogglePause);
+    game.addDistance(2);
+    game.fatalCollision();
+    game.addDistance(100);
+    game.togglePause();
+    check(game.state() == GameState::GameOver && game.distance() == 14.5, "colisao fatal congela pontos");
+    check(menuView(game).title == "GAME OVER" && menuView(game).score == "Pontuacao 14.5",
+          "texto e pontuacao final");
+    check(handleMenuAction(game, MenuAction::Restart).resetWorld
+          && game.state() == GameState::Playing && game.distance() == 0, "reinicio");
+    check(handleMenuAction(game, MenuAction::Exit).exitRequested
+          && game.state() == GameState::Playing, "saida delegada ao aplicativo");
+    check(!handleMenuAction(game, MenuAction::ReturnToMenu).resetWorld
+          && game.state() == GameState::Playing, "retorno ao menu durante partida ignorado");
+    game.addDistance(5);
+    game.fatalCollision();
+    const auto back = handleMenuAction(game, MenuAction::ReturnToMenu);
+    check(back.resetWorld && !back.exitRequested && game.state() == GameState::Menu
+          && game.distance() == 0, "retorno ao menu solicita reset sem fechar janela");
+    check(handleMenuAction(game, MenuAction::Start).resetWorld
+          && game.state() == GameState::Playing, "nova partida apos retorno ao menu");
+}
+}
+
+int main() {
+    testFrameClock();
+    testCollision();
+    testSweptCollision();
+    testGameAndMenu();
+    std::cout << "Testes de tempo, colisao, estados e menu aprovados.\n";
+}
