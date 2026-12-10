@@ -12,6 +12,20 @@ Cada cristal ciano carrega 25% do nitro. O primeiro fica perto dos 188 m e os se
 
 ## Compilação e testes
 
+### Windows nativo
+
+Baixe o ZIP para Windows x64 em [Releases](https://github.com/Giovanni-Caputo/neon-rush/releases), extraia a pasta inteira e abra `NeonRush.exe`. As DLLs do pacote devem ficar junto do executável. O jogo abre diretamente no Windows.
+
+Para compilar a partir do código no terminal **MSYS2 UCRT64**, dentro da pasta do projeto:
+
+```bash
+pacman -S --needed make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-freeglut
+make BUILD=build/windows app test
+./build/windows/NeonRush.exe
+```
+
+O diretório `build/windows` separa os objetos nativos dos gerados no WSL.
+
 ### Protótipo jogável no terminal
 
 Na pasta do projeto, rode `wsl -- make demo` pelo PowerShell com GCC e Make instalados no WSL. Em um terminal Linux ou MSYS2 UCRT64 com essas ferramentas, rode `make demo`.
