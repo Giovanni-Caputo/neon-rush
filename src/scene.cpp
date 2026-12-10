@@ -5,10 +5,11 @@
 #include <GL/glu.h>
 
 #include <algorithm>
+#include <cmath>
 
 namespace neon {
 namespace {
-void drawTrack(double nearZ) {
+void drawTrack(double nearZ, double distance) {
     constexpr double halfWidth = trackWidth / 2;
     constexpr double lineY = groundY + 0.012;
     const double farZ = nearZ - 85.0;
@@ -28,8 +29,9 @@ void drawTrack(double nearZ) {
     }
     glColor3f(0.64f, 0.35f, 1.0f);
     for (double x : {-halfWidth / 3, halfWidth / 3}) {
-        for (double z = nearZ; z > farZ; z -= 5.0) {
-            glVertex3d(x, lineY, z);
+        for (double z = nearZ + std::fmod(distance, 5.0); z > farZ; z -= 5.0) {
+            if (z - 2.2 > nearZ) continue;
+            glVertex3d(x, lineY, std::min(z, nearZ));
             glVertex3d(x, lineY, std::max(z - 2.2, farZ));
         }
     }
@@ -63,6 +65,18 @@ void drawCar(const Point3& position) {
     glEnd();
     glPopMatrix();
 }
+
+void drawObstacle(const Aabb& box) {
+    glPushMatrix();
+    glTranslated((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2,
+                 (box.min.z + box.max.z) / 2);
+    glScaled(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z);
+    glColor3f(0.65f, 0.06f, 0.20f);
+    glutSolidCube(1.0);
+    glColor3f(1.0f, 0.37f, 0.30f);
+    glutWireCube(1.005);
+    glPopMatrix();
+}
 }
 
 void resizeScene(int width, int height) {
@@ -81,7 +95,10 @@ void drawScene(const SceneView& scene) {
     glLoadIdentity();
     gluLookAt(0.0, 4.0, 8.0, 0.0, 0.0, -12.0, 0.0, 1.0, 0.0);
     for (const auto& segment : scene.segments) {
-        drawTrack(segment.nearZ);
+        drawTrack(segment.nearZ, scene.distance);
+    }
+    for (const auto& obstacle : scene.obstacles) {
+        drawObstacle(obstacle);
     }
     drawCar(scene.playerPosition);
 }
