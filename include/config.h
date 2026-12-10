@@ -13,5 +13,6 @@ inline constexpr double obstacleSpacing = 24.0;
 inline constexpr double obstacleHalfWidth = 0.9;
 inline constexpr double obstacleHalfDepth = 0.65;
 inline constexpr double obstacleHeight = 1.5;
+inline constexpr double tallObstacleHeight = 3.8;
 inline constexpr double obstacleCullZ = 12.0;
 }

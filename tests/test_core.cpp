@@ -62,15 +62,27 @@ void testObstacles() {
     check(obstacles.boxes().size() == 1 && obstacles.boxes().front().min.x == initial.min.x
           && obstacles.boxes().front().min.z == initial.min.z, "reset reproduz geracao inicial");
     const neon::Aabb outsideTrack{{10, 0, -1}, {11, 1, 1}};
+    bool sawDouble = false;
+    bool sawTall = false;
     for (int step = 0; step < 1000; ++step) {
         check(!obstacles.advance(1.3, outsideTrack, stationary), "fora da pista sem colisao");
         const auto& boxes = obstacles.boxes();
-        check(!boxes.empty() && boxes.size() <= 4, "quantidade de obstaculos limitada");
+        check(!boxes.empty() && boxes.size() <= 8, "quantidade de obstaculos limitada");
+        for (const auto& box : boxes) {
+            sawTall |= box.max.y >= neon::tallObstacleHeight;
+        }
         for (std::size_t i = 1; i < boxes.size(); ++i) {
             const double spacing = boxes[i - 1].min.z - boxes[i].min.z;
-            check(spacing > 23.999 && spacing < 24.001, "espacamento preservado apos geracao");
+            if (spacing == 0.0) {
+                sawDouble = true;
+                check(boxes[i - 1].max.x < 0 && boxes[i].min.x > 0,
+                      "parede dupla deixa faixa central livre");
+            } else {
+                check(spacing > 23.999 && spacing < 24.001, "espacamento entre fileiras");
+            }
         }
     }
+    check(sawDouble && sawTall, "geracao inclui paredes duplas e altas");
 }
 
 void testSweptCollision() {
@@ -126,7 +138,7 @@ void testGameAndMenu() {
     game.addDistance(100);
     game.togglePause();
     check(game.state() == GameState::GameOver && game.distance() == 14.5, "colisao fatal congela pontos");
-    check(menuView(game).title == "GAME OVER" && menuView(game).score == "Pontuacao 14.5",
+    check(menuView(game).title == "GAME OVER" && menuView(game).score == "Distancia 14 m",
           "texto e pontuacao final");
     check(handleMenuAction(game, MenuAction::Restart).resetWorld
           && game.state() == GameState::Playing && game.distance() == 0, "reinicio");

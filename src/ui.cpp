@@ -1,5 +1,6 @@
 #include "ui.h"
 
+#include <cmath>
 #include <iomanip>
 #include <locale>
 #include <sstream>
@@ -25,7 +26,7 @@ MenuResult handleMenuAction(Game& game, MenuAction action) noexcept {
 MenuView menuView(const Game& game) {
     std::ostringstream score;
     score.imbue(std::locale::classic());
-    score << "Pontuacao " << std::fixed << std::setprecision(1) << game.distance();
+    score << "Distancia " << std::fixed << std::setprecision(0) << std::floor(game.distance()) << " m";
 
     switch (game.state()) {
     case GameState::Menu:

@@ -13,6 +13,7 @@ Obstacles::Obstacles(unsigned seed) {
 void Obstacles::reset(unsigned seed) {
     random_.seed(seed);
     boxes_.clear();
+    rowPattern_ = 0;
     spawn(spawnZ);
 }
 
@@ -45,11 +46,22 @@ bool Obstacles::advance(double distance, const Aabb& player, const Point3& playe
 }
 
 void Obstacles::spawn(double centerZ) {
-    std::uniform_int_distribution<std::size_t> lane(0, laneCenters.size() - 1);
-    const double x = laneCenters[lane(random_)];
-    boxes_.push_back({
-        {x - obstacleHalfWidth, groundY, centerZ - obstacleHalfDepth},
-        {x + obstacleHalfWidth, groundY + obstacleHeight, centerZ + obstacleHalfDepth}
-    });
+    const double height = rowPattern_ == 2 || rowPattern_ == 5
+        ? tallObstacleHeight : obstacleHeight;
+    const auto addWall = [&](double x) {
+        boxes_.push_back({
+            {x - obstacleHalfWidth, groundY, centerZ - obstacleHalfDepth},
+            {x + obstacleHalfWidth, groundY + height, centerZ + obstacleHalfDepth}
+        });
+    };
+    if (rowPattern_ == 3 || rowPattern_ == 5) {
+        // A faixa central permite alcançar a saída a partir de qualquer lateral.
+        addWall(laneCenters.front());
+        addWall(laneCenters.back());
+    } else {
+        std::uniform_int_distribution<std::size_t> lane(0, laneCenters.size() - 1);
+        addWall(laneCenters[lane(random_)]);
+    }
+    rowPattern_ = (rowPattern_ + 1) % 8;
 }
 }

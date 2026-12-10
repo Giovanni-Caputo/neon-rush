@@ -52,10 +52,13 @@ void drawCity(double distance) {
             glScaled(4.0, height, 5.0);
             glColor3f(0.10f, 0.08f, 0.22f);
             glutSolidCube(1.0);
-            glColor3f(0.44f, 0.13f, 0.62f);
-            glutWireCube(1.002);
+            if (z > -48.0) {
+                glColor3f(0.44f, 0.13f, 0.62f);
+                glutWireCube(1.002);
+            }
             glPopMatrix();
 
+            if (z <= -48.0) continue;
             glColor3f(0.18f, 0.70f, 0.87f);
             glBegin(GL_LINES);
             for (double y = 1.0; y < height; y += 1.1) {
@@ -121,9 +124,12 @@ void drawObstacle(const Aabb& box) {
     glTranslated((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2,
                  (box.min.z + box.max.z) / 2);
     glScaled(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z);
-    glColor3f(0.65f, 0.06f, 0.20f);
+    const bool tall = box.max.y - box.min.y >= tallObstacleHeight;
+    if (tall) glColor3f(0.40f, 0.10f, 0.65f);
+    else glColor3f(0.65f, 0.06f, 0.20f);
     glutSolidCube(1.0);
-    glColor3f(1.0f, 0.37f, 0.30f);
+    if (tall) glColor3f(0.82f, 0.53f, 1.0f);
+    else glColor3f(1.0f, 0.37f, 0.30f);
     glutWireCube(1.005);
     glPopMatrix();
 }

@@ -23,5 +23,6 @@ private:
 
     std::mt19937 random_;
     std::vector<Aabb> boxes_;
+    unsigned rowPattern_ = 0;
 };
 }
