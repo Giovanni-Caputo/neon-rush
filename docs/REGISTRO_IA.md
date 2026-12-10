@@ -21,3 +21,5 @@ Em 10/12/2026, a IA implementou a função auxiliar de geração, avanço, remo�
 Em 10/12/2026, a IA integrou obstáculos, colisão, estados e pontuação no módulo `Run` e testou uma partida simulada em C++.
 
 A IA criou um protótipo auxiliar em terminal para testar controles, dificuldade e o ciclo de partida antes da integração da cena em OpenGL pelo grupo.
+
+A IA conectou os callbacks da janela ao contrato da cena e forneceu os dados iniciais para a pista e o carro. O grupo implementa viewport, projeção, câmera e geometria em `src/scene.cpp`.
