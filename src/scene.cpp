@@ -9,11 +9,41 @@
 
 namespace neon {
 namespace {
+void drawSky() {
+    constexpr double z = -104.0;
+    glBegin(GL_QUADS);
+    glColor3f(0.23f, 0.035f, 0.25f);
+    glVertex3d(-180, -50, z);
+    glVertex3d(180, -50, z);
+    glColor3f(0.025f, 0.016f, 0.095f);
+    glVertex3d(180, 105, z);
+    glVertex3d(-180, 105, z);
+    glEnd();
+
+    constexpr double radius = 14.0;
+    constexpr double centerY = 15.0;
+    glBegin(GL_QUADS);
+    for (int band = -28; band < 28; ++band) {
+        if (band < 2 && (band + 28) % 4 == 3) continue;
+        const double bottom = band * 0.5;
+        const double top = bottom + 0.5;
+        const double lowerX = std::sqrt(radius * radius - bottom * bottom);
+        const double upperX = std::sqrt(radius * radius - top * top);
+        const float fade = static_cast<float>((bottom + radius) / (2.0 * radius));
+        glColor3f(1.0f, 0.19f + 0.57f * fade, 0.56f - 0.30f * fade);
+        glVertex3d(-lowerX, centerY + bottom, z + 1.0);
+        glVertex3d(lowerX, centerY + bottom, z + 1.0);
+        glVertex3d(upperX, centerY + top, z + 1.0);
+        glVertex3d(-upperX, centerY + top, z + 1.0);
+    }
+    glEnd();
+}
+
 void drawTrack(double nearZ, double distance) {
     constexpr double halfWidth = trackWidth / 2;
     constexpr double lineY = groundY + 0.012;
     const double farZ = nearZ - 85.0;
-    glColor3f(0.07f, 0.09f, 0.18f);
+    glColor3f(0.075f, 0.028f, 0.13f);
     glBegin(GL_QUADS);
     glVertex3d(-halfWidth, groundY, nearZ);
     glVertex3d(halfWidth, groundY, nearZ);
@@ -22,6 +52,17 @@ void drawTrack(double nearZ, double distance) {
     glEnd();
 
     glBegin(GL_LINES);
+    glColor3f(0.32f, 0.10f, 0.48f);
+    for (double side : {-1.0, 1.0}) {
+        for (double x = halfWidth + 2.5; x < 30.0; x += 2.5) {
+            glVertex3d(side * x, groundY, nearZ);
+            glVertex3d(side * x, groundY, farZ);
+        }
+        for (double z = nearZ - 5.0 + std::fmod(distance, 5.0); z >= farZ; z -= 5.0) {
+            glVertex3d(side * halfWidth, groundY, z);
+            glVertex3d(side * 30.0, groundY, z);
+        }
+    }
     glColor3f(0.1f, 0.92f, 1.0f);
     for (double x : {-halfWidth, halfWidth}) {
         glVertex3d(x, lineY, nearZ);
@@ -51,7 +92,7 @@ void drawCity(double distance, bool lowDetail) {
             glPushMatrix();
             glTranslated(x, height / 2, z);
             glScaled(4.0, height, 5.0);
-            glColor3f(0.10f, 0.08f, 0.22f);
+            glColor3f(0.035f, 0.055f, 0.14f);
             glutSolidCube(1.0);
             if (!lowDetail && z > -38.0) {
                 glColor3f(0.44f, 0.13f, 0.62f);
@@ -59,6 +100,13 @@ void drawCity(double distance, bool lowDetail) {
             }
             glPopMatrix();
 
+            const double inner = x > 0.0 ? x - 2.01 : x + 2.01;
+            glColor3f(0.10f, 0.77f, 0.92f);
+            glBegin(GL_LINE_STRIP);
+            glVertex3d(inner, 0.0, z + 2.51);
+            glVertex3d(inner, height, z + 2.51);
+            glVertex3d(x > 0.0 ? x + 2.0 : x - 2.0, height, z + 2.51);
+            glEnd();
             if (lowDetail || z <= -38.0) continue;
             glColor3f(0.18f, 0.70f, 0.87f);
             glBegin(GL_LINES);
@@ -75,20 +123,54 @@ void drawCar(const Point3& position, bool boosting) {
     glPushMatrix();
     glTranslated(position.x, position.y, position.z);
 
+    // Z negativo aponta para o nariz. A silhueta cabe na caixa de colisão.
+    glBegin(GL_QUADS);
     if (boosting) glColor3f(1.0f, 0.73f, 0.15f);
-    else glColor3f(0.16f, 0.22f, 0.34f);
-    glPushMatrix();
-    glTranslated(0.0, 0.27, 0.0);
-    glScaled(1.35, 0.42, 2.2);
-    glutSolidCube(1.0);
-    glPopMatrix();
+    else glColor3f(0.21f, 0.11f, 0.38f);
+    glVertex3d(-0.54, 0.20, -1.09);
+    glVertex3d(0.54, 0.20, -1.09);
+    glVertex3d(0.67, 0.46, 1.08);
+    glVertex3d(-0.67, 0.46, 1.08);
+    glVertex3d(-0.50, 0.10, -1.09);
+    glVertex3d(0.50, 0.10, -1.09);
+    glVertex3d(0.54, 0.20, -1.09);
+    glVertex3d(-0.54, 0.20, -1.09);
+    glColor3f(0.08f, 0.06f, 0.18f);
+    glVertex3d(-0.60, 0.10, 1.08);
+    glVertex3d(0.60, 0.10, 1.08);
+    glVertex3d(0.67, 0.46, 1.08);
+    glVertex3d(-0.67, 0.46, 1.08);
+    for (double side : {-1.0, 1.0}) {
+        glVertex3d(side * 0.5, 0.10, -1.09);
+        glVertex3d(side * 0.6, 0.10, 1.08);
+        glVertex3d(side * 0.67, 0.46, 1.08);
+        glVertex3d(side * 0.54, 0.20, -1.09);
+    }
+    glColor3f(0.10f, 0.39f, 0.58f);
+    glVertex3d(-0.42, 0.32, -0.51);
+    glVertex3d(0.42, 0.32, -0.51);
+    glVertex3d(0.31, 0.76, 0.17);
+    glVertex3d(-0.31, 0.76, 0.17);
+    glColor3f(0.12f, 0.08f, 0.27f);
+    glVertex3d(-0.31, 0.76, 0.17);
+    glVertex3d(0.31, 0.76, 0.17);
+    glVertex3d(0.36, 0.42, 0.82);
+    glVertex3d(-0.36, 0.42, 0.82);
+    for (double side : {-1.0, 1.0}) {
+        glVertex3d(side * 0.42, 0.32, -0.51);
+        glVertex3d(side * 0.31, 0.76, 0.17);
+        glVertex3d(side * 0.36, 0.42, 0.82);
+        glVertex3d(side * 0.38, 0.30, -0.47);
+    }
+    glEnd();
 
-    glColor3f(0.43f, 0.18f, 0.78f);
-    glPushMatrix();
-    glTranslated(0.0, 0.62, 0.15);
-    glScaled(0.85, 0.34, 0.98);
-    glutSolidCube(1.0);
-    glPopMatrix();
+    glColor3f(1.0f, 0.32f, 0.69f);
+    glBegin(GL_LINE_LOOP);
+    glVertex3d(-0.54, 0.207, -1.09);
+    glVertex3d(0.54, 0.207, -1.09);
+    glVertex3d(0.67, 0.467, 1.085);
+    glVertex3d(-0.67, 0.467, 1.085);
+    glEnd();
 
     glColor3f(1.0f, 0.18f, 0.53f);
     glBegin(GL_QUADS);
@@ -171,6 +253,7 @@ void drawScene(const SceneView& scene) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0.0, 4.0, 8.0, 0.0, 0.0, -12.0, 0.0, 1.0, 0.0);
+    drawSky();
     drawCity(scene.distance, scene.lowDetail);
     for (const auto& segment : scene.segments) {
         drawTrack(segment.nearZ, scene.distance);

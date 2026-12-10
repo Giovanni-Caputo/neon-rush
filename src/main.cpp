@@ -215,7 +215,7 @@ int main(int argc, char** argv) {
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(960, 540);
-    glutCreateWindow("Neon Rush - Cidade Neon | Nitro");
+    glutCreateWindow("Neon Rush - Synthwave");
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
 
     glClearColor(0.025f, 0.04f, 0.10f, 1.0f);
