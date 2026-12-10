@@ -1,19 +1,88 @@
+#include "config.h"
 #include "scene.h"
 
 #include <GL/freeglut.h>
+#include <GL/glu.h>
+
+#include <algorithm>
 
 namespace neon {
+namespace {
+void drawTrack(double nearZ) {
+    constexpr double halfWidth = trackWidth / 2;
+    constexpr double lineY = groundY + 0.012;
+    const double farZ = nearZ - 85.0;
+    glColor3f(0.07f, 0.09f, 0.18f);
+    glBegin(GL_QUADS);
+    glVertex3d(-halfWidth, groundY, nearZ);
+    glVertex3d(halfWidth, groundY, nearZ);
+    glVertex3d(halfWidth, groundY, farZ);
+    glVertex3d(-halfWidth, groundY, farZ);
+    glEnd();
+
+    glBegin(GL_LINES);
+    glColor3f(0.1f, 0.92f, 1.0f);
+    for (double x : {-halfWidth, halfWidth}) {
+        glVertex3d(x, lineY, nearZ);
+        glVertex3d(x, lineY, farZ);
+    }
+    glColor3f(0.64f, 0.35f, 1.0f);
+    for (double x : {-halfWidth / 3, halfWidth / 3}) {
+        for (double z = nearZ; z > farZ; z -= 5.0) {
+            glVertex3d(x, lineY, z);
+            glVertex3d(x, lineY, std::max(z - 2.2, farZ));
+        }
+    }
+    glEnd();
+}
+
+void drawCar(const Point3& position) {
+    glPushMatrix();
+    glTranslated(position.x, position.y, position.z);
+
+    glColor3f(0.08f, 0.76f, 0.95f);
+    glPushMatrix();
+    glTranslated(0.0, 0.27, 0.0);
+    glScaled(1.35, 0.42, 2.2);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    glColor3f(0.43f, 0.18f, 0.78f);
+    glPushMatrix();
+    glTranslated(0.0, 0.62, 0.15);
+    glScaled(0.85, 0.34, 0.98);
+    glutSolidCube(1.0);
+    glPopMatrix();
+
+    glColor3f(1.0f, 0.18f, 0.53f);
+    glBegin(GL_QUADS);
+    glVertex3d(-0.52, 0.20, 1.11);
+    glVertex3d(0.52, 0.20, 1.11);
+    glVertex3d(0.52, 0.29, 1.11);
+    glVertex3d(-0.52, 0.29, 1.11);
+    glEnd();
+    glPopMatrix();
+}
+}
+
 void resizeScene(int width, int height) {
-    // Exercício do grupo: atualize a viewport e a projeção perspectiva.
-    // Proteja a divisão pela altura quando a janela for minimizada.
-    (void)width;
-    (void)height;
+    width = std::max(1, width);
+    height = std::max(1, height);
+    glViewport(0, 0, width, height);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(60.0, static_cast<double>(width) / height, 0.1, 120.0);
+    glMatrixMode(GL_MODELVIEW);
 }
 
 void drawScene(const SceneView& scene) {
-    // Exercício do grupo: configure câmera e profundidade antes de desenhar.
-    // Use segments.front().nearZ como início da pista e playerPosition
-    // como origem das transformações do carro.
-    (void)scene;
+    glEnable(GL_DEPTH_TEST);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+    gluLookAt(0.0, 4.0, 8.0, 0.0, 0.0, -12.0, 0.0, 1.0, 0.0);
+    for (const auto& segment : scene.segments) {
+        drawTrack(segment.nearZ);
+    }
+    drawCar(scene.playerPosition);
 }
 }

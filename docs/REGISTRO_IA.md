@@ -23,3 +23,5 @@ Em 10/12/2026, a IA integrou obstáculos, colisão, estados e pontuação no mó
 A IA criou um protótipo auxiliar em terminal para testar controles, dificuldade e o ciclo de partida antes da integração da cena em OpenGL pelo grupo.
 
 A IA conectou os callbacks da janela ao contrato da cena e forneceu os dados iniciais para a pista e o carro. O grupo implementa viewport, projeção, câmera e geometria em `src/scene.cpp`.
+
+A pedido de Giovanni, a IA criou a cena 3D de referência para teste local, com viewport, perspectiva, câmera, pista, modelo provisório do carro e controles por faixa. O trabalho da disciplina reserva a implementação dos conceitos gráficos aos estudantes.
