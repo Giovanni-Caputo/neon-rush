@@ -20,21 +20,43 @@ void drawSky() {
     glVertex3d(-180, 105, z);
     glEnd();
 
-    constexpr double radius = 14.0;
-    constexpr double centerY = 15.0;
-    glBegin(GL_QUADS);
-    for (int band = -28; band < 28; ++band) {
-        if (band < 2 && (band + 28) % 4 == 3) continue;
-        const double bottom = band * 0.5;
-        const double top = bottom + 0.5;
-        const double lowerX = std::sqrt(radius * radius - bottom * bottom);
-        const double upperX = std::sqrt(radius * radius - top * top);
-        const float fade = static_cast<float>((bottom + radius) / (2.0 * radius));
-        glColor3f(1.0f, 0.19f + 0.57f * fade, 0.56f - 0.30f * fade);
-        glVertex3d(-lowerX, centerY + bottom, z + 1.0);
-        glVertex3d(lowerX, centerY + bottom, z + 1.0);
-        glVertex3d(upperX, centerY + top, z + 1.0);
-        glVertex3d(-upperX, centerY + top, z + 1.0);
+    constexpr double moonX = -15.0;
+    constexpr double moonY = 20.0;
+    constexpr double radius = 10.0;
+    constexpr double moonZ = z + 1.0;
+    glBegin(GL_TRIANGLE_FAN);
+    glColor3f(0.75f, 0.85f, 0.98f);
+    glVertex3d(moonX - 2.0, moonY + 1.0, moonZ);
+    for (int i = 0; i <= 48; ++i) {
+        const double angle = i * 6.283185307 / 48;
+        const float light = static_cast<float>(0.56 - 0.36 * std::cos(angle));
+        glColor3f(light * 0.83f, light * 0.93f, light);
+        glVertex3d(moonX + radius * std::cos(angle), moonY + radius * std::sin(angle), moonZ);
+    }
+    glEnd();
+
+    for (const auto& crater : {Point3{-4.1, 2.9, 1.8}, Point3{-1.2, -4.1, 2.35},
+                               Point3{-5.7, -2.0, 1.0}, Point3{1.7, 4.1, 1.25}}) {
+        glBegin(GL_TRIANGLE_FAN);
+        glColor3f(0.26f, 0.34f, 0.54f);
+        glVertex3d(moonX + crater.x, moonY + crater.y, moonZ + 0.1);
+        glColor3f(0.44f, 0.52f, 0.72f);
+        for (int i = 0; i <= 14; ++i) {
+            const double angle = i * 6.283185307 / 14;
+            glVertex3d(moonX + crater.x + crater.z * std::cos(angle),
+                       moonY + crater.y + crater.z * std::sin(angle) * 0.65, moonZ + 0.1);
+        }
+        glEnd();
+    }
+
+    glBegin(GL_POINTS);
+    for (int i = 0; i < 58; ++i) {
+        const double x = (i * 47 % 219) - 109;
+        const double y = 9 + (i * 17 % 61);
+        if (std::hypot(x - moonX, y - moonY) < radius + 0.5) continue;
+        const float tint = i % 3 == 0 ? 0.78f : 0.43f;
+        glColor3f(tint * 0.75f, tint * 0.88f, tint);
+        glVertex3d(x, y, z + 0.3);
     }
     glEnd();
 }
@@ -119,87 +141,84 @@ void drawCity(double distance, bool lowDetail) {
     }
 }
 
+void carPart(double x, double y, double z, double width, double height, double length) {
+    glPushMatrix();
+    glTranslated(x, y, z);
+    glScaled(width, height, length);
+    glutSolidCube(1.0);
+    glPopMatrix();
+}
+
 void drawCar(const Point3& position, bool boosting) {
     glPushMatrix();
     glTranslated(position.x, position.y, position.z);
 
-    // Z negativo aponta para o nariz. A silhueta cabe na caixa de colisão.
+    // Chassi estreito entre dois módulos de roda, com a frente em Z negativo.
+    const auto paint = [boosting] {
+        if (boosting) glColor3f(1.0f, 0.73f, 0.15f);
+        else glColor3f(0.16f, 0.18f, 0.27f);
+    };
+    paint();
     glBegin(GL_QUADS);
-    if (boosting) glColor3f(1.0f, 0.73f, 0.15f);
-    else glColor3f(0.21f, 0.11f, 0.38f);
-    glVertex3d(-0.54, 0.20, -1.09);
-    glVertex3d(0.54, 0.20, -1.09);
-    glVertex3d(0.67, 0.46, 1.08);
-    glVertex3d(-0.67, 0.46, 1.08);
-    glVertex3d(-0.50, 0.10, -1.09);
-    glVertex3d(0.50, 0.10, -1.09);
-    glVertex3d(0.54, 0.20, -1.09);
-    glVertex3d(-0.54, 0.20, -1.09);
-    glColor3f(0.08f, 0.06f, 0.18f);
-    glVertex3d(-0.60, 0.10, 1.08);
-    glVertex3d(0.60, 0.10, 1.08);
-    glVertex3d(0.67, 0.46, 1.08);
-    glVertex3d(-0.67, 0.46, 1.08);
-    for (double side : {-1.0, 1.0}) {
-        glVertex3d(side * 0.5, 0.10, -1.09);
-        glVertex3d(side * 0.6, 0.10, 1.08);
-        glVertex3d(side * 0.67, 0.46, 1.08);
-        glVertex3d(side * 0.54, 0.20, -1.09);
-    }
-    glColor3f(0.10f, 0.39f, 0.58f);
-    glVertex3d(-0.42, 0.32, -0.51);
-    glVertex3d(0.42, 0.32, -0.51);
-    glVertex3d(0.31, 0.76, 0.17);
-    glVertex3d(-0.31, 0.76, 0.17);
-    glColor3f(0.12f, 0.08f, 0.27f);
-    glVertex3d(-0.31, 0.76, 0.17);
-    glVertex3d(0.31, 0.76, 0.17);
-    glVertex3d(0.36, 0.42, 0.82);
-    glVertex3d(-0.36, 0.42, 0.82);
-    for (double side : {-1.0, 1.0}) {
-        glVertex3d(side * 0.42, 0.32, -0.51);
-        glVertex3d(side * 0.31, 0.76, 0.17);
-        glVertex3d(side * 0.36, 0.42, 0.82);
-        glVertex3d(side * 0.38, 0.30, -0.47);
-    }
+    glVertex3d(-0.34, 0.21, -1.09);
+    glVertex3d(0.34, 0.21, -1.09);
+    glVertex3d(0.46, 0.41, 0.82);
+    glVertex3d(-0.46, 0.41, 0.82);
+    glColor3f(0.045f, 0.055f, 0.10f);
+    glVertex3d(-0.46, 0.41, 0.82);
+    glVertex3d(0.46, 0.41, 0.82);
+    glVertex3d(0.40, 0.12, 0.82);
+    glVertex3d(-0.40, 0.12, 0.82);
     glEnd();
 
-    glColor3f(1.0f, 0.32f, 0.69f);
-    glBegin(GL_LINE_LOOP);
-    glVertex3d(-0.54, 0.207, -1.09);
-    glVertex3d(0.54, 0.207, -1.09);
-    glVertex3d(0.67, 0.467, 1.085);
-    glVertex3d(-0.67, 0.467, 1.085);
-    glEnd();
-
-    glColor3f(1.0f, 0.18f, 0.53f);
+    glColor3f(0.08f, 0.28f, 0.42f);
     glBegin(GL_QUADS);
-    glVertex3d(-0.52, 0.20, 1.11);
-    glVertex3d(0.52, 0.20, 1.11);
-    glVertex3d(0.52, 0.29, 1.11);
-    glVertex3d(-0.52, 0.29, 1.11);
+    glVertex3d(-0.35, 0.29, -0.61);
+    glVertex3d(0.35, 0.29, -0.61);
+    glVertex3d(0.29, 0.75, 0.04);
+    glVertex3d(-0.29, 0.75, 0.04);
+    glColor3f(0.12f, 0.16f, 0.28f);
+    glVertex3d(-0.29, 0.75, 0.04);
+    glVertex3d(0.29, 0.75, 0.04);
+    glVertex3d(0.37, 0.40, 0.65);
+    glVertex3d(-0.37, 0.40, 0.65);
     glEnd();
 
     for (double x : {-0.49, 0.49}) {
-        glPushMatrix();
-        glTranslated(x, 0.23, 0.90);
-        glScaled(0.32, 0.28, 0.48);
-        glColor3f(0.10f, 0.83f, 1.0f);
-        glutSolidCube(1.0);
-        glPopMatrix();
+        paint();
+        carPart(x, 0.35, 0.38, 0.34, 0.25, 1.22);
+        for (double z : {-0.66, 0.72}) {
+            glPushMatrix();
+            glTranslated(x - 0.13, 0.23, z);
+            glRotated(90, 0, 1, 0);
+            glColor3f(0.035f, 0.045f, 0.09f);
+            glutSolidCylinder(0.23, 0.30, 10, 1);
+            glPopMatrix();
+        }
+        glColor3f(0.07f, 0.88f, 0.98f);
+        carPart(x, 0.40, 1.002, 0.26, 0.035, 0.015);
+        paint();
+        carPart(x, 0.56, 0.86, 0.08, 0.25, 0.12);
 
-        glColor3f(0.33f, 0.85f, 1.0f);
+        glColor3f(0.28f, 0.82f, 1.0f);
         glBegin(GL_TRIANGLES);
-        glVertex3d(x - 0.12, 0.24, 1.15);
-        glVertex3d(x + 0.12, 0.24, 1.15);
-        glVertex3d(x, 0.24, boosting ? 2.25 : 1.43);
+        glVertex3d(x - 0.10, 0.27, 1.00);
+        glVertex3d(x + 0.10, 0.27, 1.00);
+        glVertex3d(x, 0.25, boosting ? 2.25 : 1.27);
         if (position.y > groundY) {
-            glVertex3d(x - 0.10, 0.14, 0.82);
-            glVertex3d(x + 0.10, 0.14, 0.82);
-            glVertex3d(x, std::max(-position.y, -0.75), 0.91);
+            glVertex3d(x - 0.09, 0.15, 0.64);
+            glVertex3d(x + 0.09, 0.15, 0.64);
+            glVertex3d(x, std::max(-position.y, -0.70), 0.75);
         }
         glEnd();
     }
+
+    paint();
+    carPart(0.0, 0.70, 0.88, 1.32, 0.07, 0.26);
+    glColor3f(1.0f, 0.24f, 0.60f);
+    carPart(0.0, 0.70, 1.018, 1.17, 0.025, 0.018);
+    glColor3f(0.11f, 0.86f, 0.99f);
+    carPart(0.0, 0.48, 0.66, 0.52, 0.024, 0.021);
     glPopMatrix();
 }
 

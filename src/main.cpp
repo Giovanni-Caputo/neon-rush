@@ -27,6 +27,8 @@ Pickup coin{116.0, 2, 48.0};
 bool showTiming = false;
 using Clock = neon::FrameClock::Clock;
 Clock::time_point lastFrame{};
+Clock::time_point nextUpdate{};
+constexpr auto updatePeriod = std::chrono::microseconds(16667);
 double frameMs = 0.0;
 double drawMs = 0.0;
 double worstFrameMs = 0.0;
@@ -207,7 +209,14 @@ void update(int) {
         }
         glutPostRedisplay();
     }
-    glutTimerFunc(16, update, 0);
+    const auto now = Clock::now();
+    nextUpdate += updatePeriod;
+    if (nextUpdate + updatePeriod < now) {
+        nextUpdate = now + updatePeriod;
+    }
+    const auto wait = std::max(std::chrono::milliseconds(1),
+                               std::chrono::ceil<std::chrono::milliseconds>(nextUpdate - now));
+    glutTimerFunc(static_cast<unsigned>(wait.count()), update, 0);
 }
 }
 
@@ -215,7 +224,7 @@ int main(int argc, char** argv) {
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(960, 540);
-    glutCreateWindow("Neon Rush - Synthwave");
+    glutCreateWindow("Neon Rush - Corrida Lunar");
     glutSetOption(GLUT_ACTION_ON_WINDOW_CLOSE, GLUT_ACTION_GLUTMAINLOOP_RETURNS);
 
     glClearColor(0.025f, 0.04f, 0.10f, 1.0f);
@@ -224,7 +233,8 @@ int main(int argc, char** argv) {
     glutKeyboardFunc(keyboard);
     glutSpecialFunc(arrows);
     glutIgnoreKeyRepeat(1);
-    glutTimerFunc(16, update, 0);
+    nextUpdate = Clock::now();
+    glutTimerFunc(0, update, 0);
     glutMainLoop();
     return 0;
 }

@@ -8,7 +8,7 @@ O placar mostra a distância em metros e soma 100 pontos por moeda dourada. A ve
 
 Cada cristal ciano carrega 25% do nitro. O primeiro fica perto dos 188 m e os seguintes aparecem a cada 144 m. Com 100% de carga, pressione **B** para ganhar quatro segundos de aceleração e invulnerabilidade. O carro pisca nos dois segundos finais.
 
-**F3** mostra o tempo entre quadros, o maior intervalo observado e o tempo gasto no desenho e na troca de buffers. O jogo abre com detalhes reduzidos nos prédios. **F4** alterna os detalhes e reinicia a medição do pico.
+**F3** mostra o tempo entre quadros, o maior intervalo observado e o tempo gasto nas chamadas de desenho e troca de buffers. Compare os valores durante uma partida. Um pico entre quadros com tempo baixo de desenho indica um atraso fora desse trecho medido. O jogo abre com detalhes reduzidos nos prédios. **F4** alterna os detalhes e reinicia a medição do pico.
 
 ## Compilação e testes
 
