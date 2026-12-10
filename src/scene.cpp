@@ -45,6 +45,7 @@ void drawCity(double distance, bool lowDetail) {
     const double progress = std::fmod(distance, cycle);
     for (int block = 0; block < blocks; ++block) {
         const double z = 12.0 - std::fmod(7.0 + block * spacing + cycle - progress, cycle);
+        if (z > 6.0 || (lowDetail && z < -65.0)) continue;
         const double height = 4.0 + (block * 7 % 9);
         for (double x : {-9.0, 9.0}) {
             glPushMatrix();
@@ -134,6 +135,25 @@ void drawObstacle(const Aabb& box) {
     glutWireCube(1.005);
     glPopMatrix();
 }
+
+void drawLaneArrow(const Aabb& first, const Aabb& second) {
+    const double occupiedX = (first.min.x + first.max.x + second.min.x + second.max.x) / 2;
+    const double x = -occupiedX; // Os três centros somam zero.
+    const double y = groundY + 0.025;
+    const double tip = first.max.z + 4.0;
+    glColor3f(0.17f, 1.0f, 0.66f);
+    glBegin(GL_TRIANGLES);
+    glVertex3d(x, y, tip);
+    glVertex3d(x - 0.65, y, tip + 1.6);
+    glVertex3d(x + 0.65, y, tip + 1.6);
+    glEnd();
+    glBegin(GL_QUADS);
+    glVertex3d(x - 0.20, y, tip + 1.6);
+    glVertex3d(x + 0.20, y, tip + 1.6);
+    glVertex3d(x + 0.20, y, tip + 3.7);
+    glVertex3d(x - 0.20, y, tip + 3.7);
+    glEnd();
+}
 }
 
 void resizeScene(int width, int height) {
@@ -155,8 +175,12 @@ void drawScene(const SceneView& scene) {
     for (const auto& segment : scene.segments) {
         drawTrack(segment.nearZ, scene.distance);
     }
-    for (const auto& obstacle : scene.obstacles) {
+    for (std::size_t index = 0; index < scene.obstacles.size(); ++index) {
+        const auto& obstacle = scene.obstacles[index];
         drawObstacle(obstacle);
+        if (index > 0 && scene.obstacles[index - 1].min.z == obstacle.min.z) {
+            drawLaneArrow(scene.obstacles[index - 1], obstacle);
+        }
     }
     if (scene.nitroPickup) {
         const auto& pickup = *scene.nitroPickup;
@@ -164,10 +188,20 @@ void drawScene(const SceneView& scene) {
         glTranslated(pickup.x, pickup.y, pickup.z);
         glRotated(scene.distance * 6.0, 0.0, 1.0, 0.0);
         glScaled(0.38, 0.48, 0.38);
-        glColor3f(1.0f, 0.76f, 0.13f);
+        glColor3f(0.15f, 0.93f, 1.0f);
         glutSolidOctahedron();
         glPopMatrix();
     }
-    drawCar(scene.playerPosition, scene.boosting);
+    if (scene.coinPickup) {
+        const auto& pickup = *scene.coinPickup;
+        glPushMatrix();
+        glTranslated(pickup.x, pickup.y, pickup.z);
+        glRotated(scene.distance * 8.0, 0.0, 1.0, 0.0);
+        glScaled(0.68, 0.68, 0.16);
+        glColor3f(1.0f, 0.72f, 0.14f);
+        glutSolidCylinder(0.5, 1.0, 10, 1);
+        glPopMatrix();
+    }
+    drawCar(scene.playerPosition, scene.boosting && !scene.nitroWarning);
 }
 }

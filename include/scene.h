@@ -17,7 +17,9 @@ struct SceneView {
     double distance = 0.0;
     bool boosting = false;
     std::optional<Point3> nitroPickup;
-    bool lowDetail = false;
+    std::optional<Point3> coinPickup;
+    bool nitroWarning = false;
+    bool lowDetail = true;
 };
 
 // Pontos de integração a implementar pelo grupo após criar o contexto OpenGL.

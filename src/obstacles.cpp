@@ -14,6 +14,7 @@ void Obstacles::reset(unsigned seed) {
     random_.seed(seed);
     boxes_.clear();
     rowPattern_ = 0;
+    openLane_ = initialLane;
     spawn(spawnZ);
 }
 
@@ -56,9 +57,10 @@ void Obstacles::spawn(double centerZ) {
         });
     };
     if (rowPattern_ == 3 || rowPattern_ == 5) {
-        // A faixa central permite alcançar a saída a partir de qualquer lateral.
-        addWall(laneCenters.front());
-        addWall(laneCenters.back());
+        for (std::size_t index = 0; index < laneCenters.size(); ++index) {
+            if (index != openLane_) addWall(laneCenters[index]);
+        }
+        openLane_ = (openLane_ + 1) % laneCenters.size();
     } else {
         std::uniform_int_distribution<std::size_t> lane(0, laneCenters.size() - 1);
         addWall(laneCenters[lane(random_)]);

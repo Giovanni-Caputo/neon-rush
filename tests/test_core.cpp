@@ -64,7 +64,7 @@ void testObstacles() {
     check(obstacles.boxes().size() == 1 && obstacles.boxes().front().min.x == initial.min.x
           && obstacles.boxes().front().min.z == initial.min.z, "reset reproduz geracao inicial");
     const neon::Aabb outsideTrack{{10, 0, -1}, {11, 1, 1}};
-    bool sawDouble = false;
+    std::array<bool, 3> sawOpening{};
     bool sawTall = false;
     for (int step = 0; step < 1000; ++step) {
         check(!obstacles.advance(1.3, outsideTrack, stationary), "fora da pista sem colisao");
@@ -76,15 +76,22 @@ void testObstacles() {
         for (std::size_t i = 1; i < boxes.size(); ++i) {
             const double spacing = boxes[i - 1].min.z - boxes[i].min.z;
             if (spacing == 0.0) {
-                sawDouble = true;
-                check(boxes[i - 1].max.x < 0 && boxes[i].min.x > 0,
-                      "parede dupla deixa faixa central livre");
+                const auto& left = boxes[i - 1];
+                const auto& right = boxes[i];
+                check(left.max.x < right.min.x, "paredes ocupam faixas distintas");
+                for (std::size_t lane = 0; lane < neon::laneCenters.size(); ++lane) {
+                    const double x = neon::laneCenters[lane];
+                    if ((x < left.min.x || x > left.max.x) && (x < right.min.x || x > right.max.x)) {
+                        sawOpening[lane] = true;
+                    }
+                }
             } else {
                 check(spacing > 23.999 && spacing < 24.001, "espacamento entre fileiras");
             }
         }
     }
-    check(sawDouble && sawTall, "geracao inclui paredes duplas e altas");
+    check(sawOpening[0] && sawOpening[1] && sawOpening[2] && sawTall,
+          "paredes altas e aberturas nas tres faixas");
 }
 
 void testSweptCollision() {

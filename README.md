@@ -4,9 +4,11 @@ Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integra
 
 A versão 3D tem pista de três faixas, obstáculos, colisão e pontuação por distância.
 
-O placar mostra a distância em metros, com uma unidade de pista por metro. A velocidade base sobe a cada 90 m até o nível 6. **Espaço** aciona os jatos verticais para passar sobre as barreiras vermelhas. Desvie pela faixa livre ao ver paredes altas violetas ou fileiras duplas. Colete o cristal dourado para guardar uma carga de nitro e pressione **B** para ganhar três segundos de aceleração e invulnerabilidade. O primeiro cristal está perto dos 188 m. Os seguintes aparecem a cada 288 m.
+O placar mostra a distância em metros e soma 100 pontos por moeda dourada. A velocidade base sobe a cada 90 m até o nível 6. **Espaço** aciona os jatos verticais para passar sobre as barreiras vermelhas. A seta verde marca a faixa livre antes de cada fileira dupla. Desvie das paredes altas violetas.
 
-**F3** mostra o tempo entre quadros e o tempo gasto no desenho e na troca de buffers. **F4** alterna os detalhes dos prédios durante o teste de desempenho.
+Cada cristal ciano carrega 25% do nitro. O primeiro fica perto dos 188 m e os seguintes aparecem a cada 144 m. Com 100% de carga, pressione **B** para ganhar quatro segundos de aceleração e invulnerabilidade. O carro pisca nos dois segundos finais.
+
+**F3** mostra o tempo entre quadros, o maior intervalo observado e o tempo gasto no desenho e na troca de buffers. O jogo abre com detalhes reduzidos nos prédios. **F4** alterna os detalhes e reinicia a medição do pico.
 
 ## Compilação e testes
 

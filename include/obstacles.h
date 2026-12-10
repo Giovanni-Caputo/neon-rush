@@ -25,5 +25,6 @@ private:
     std::mt19937 random_;
     std::vector<Aabb> boxes_;
     unsigned rowPattern_ = 0;
+    std::size_t openLane_ = 1;
 };
 }
