@@ -23,12 +23,13 @@ MenuResult Run::handleAction(MenuAction action) {
     return result;
 }
 
-bool Run::step(double distance, const Aabb& player, const Point3& playerMovement) {
+bool Run::step(double distance, const Aabb& player, const Point3& playerMovement,
+               bool invulnerable) {
     if (game_.state() != GameState::Playing || !std::isfinite(distance)
         || distance < 0.0 || distance > obstacleSpacing) {
         return false;
     }
-    if (obstacles_.advance(distance, player, playerMovement)) {
+    if (obstacles_.advance(distance, player, playerMovement, invulnerable)) {
         game_.fatalCollision();
         return false;
     }

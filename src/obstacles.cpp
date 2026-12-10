@@ -21,12 +21,13 @@ const std::vector<Aabb>& Obstacles::boxes() const noexcept {
     return boxes_;
 }
 
-bool Obstacles::advance(double distance, const Aabb& player, const Point3& playerMovement) {
+bool Obstacles::advance(double distance, const Aabb& player, const Point3& playerMovement,
+                        bool invulnerable) {
     if (!std::isfinite(distance) || distance < 0.0 || distance > obstacleSpacing) {
         return false;
     }
     for (const auto& box : boxes_) {
-        if (overlapsDuringStep(player, playerMovement, box, {0.0, 0.0, distance})) {
+        if (!invulnerable && overlapsDuringStep(player, playerMovement, box, {0.0, 0.0, distance})) {
             return true;
         }
     }

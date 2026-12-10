@@ -16,7 +16,8 @@ public:
     // Use a caixa do jogador no início do passo e distância entre 0 e obstacleSpacing.
     // Distâncias fora desse intervalo são ignoradas. Retorna true se houve contato.
     // Em caso de colisão, as caixas permanecem nas poses do início do passo.
-    bool advance(double distance, const Aabb& player, const Point3& playerMovement);
+    bool advance(double distance, const Aabb& player, const Point3& playerMovement,
+                 bool invulnerable = false);
 
 private:
     void spawn(double centerZ);

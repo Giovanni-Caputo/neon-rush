@@ -38,7 +38,7 @@ void drawTrack(double nearZ, double distance) {
     glEnd();
 }
 
-void drawCity(double distance) {
+void drawCity(double distance, bool lowDetail) {
     constexpr double spacing = 10.0;
     constexpr int blocks = 10;
     constexpr double cycle = spacing * blocks;
@@ -52,13 +52,13 @@ void drawCity(double distance) {
             glScaled(4.0, height, 5.0);
             glColor3f(0.10f, 0.08f, 0.22f);
             glutSolidCube(1.0);
-            if (z > -48.0) {
+            if (!lowDetail && z > -38.0) {
                 glColor3f(0.44f, 0.13f, 0.62f);
                 glutWireCube(1.002);
             }
             glPopMatrix();
 
-            if (z <= -48.0) continue;
+            if (lowDetail || z <= -38.0) continue;
             glColor3f(0.18f, 0.70f, 0.87f);
             glBegin(GL_LINES);
             for (double y = 1.0; y < height; y += 1.1) {
@@ -74,7 +74,8 @@ void drawCar(const Point3& position, bool boosting) {
     glPushMatrix();
     glTranslated(position.x, position.y, position.z);
 
-    glColor3f(0.16f, 0.22f, 0.34f);
+    if (boosting) glColor3f(1.0f, 0.73f, 0.15f);
+    else glColor3f(0.16f, 0.22f, 0.34f);
     glPushMatrix();
     glTranslated(0.0, 0.27, 0.0);
     glScaled(1.35, 0.42, 2.2);
@@ -150,12 +151,22 @@ void drawScene(const SceneView& scene) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0.0, 4.0, 8.0, 0.0, 0.0, -12.0, 0.0, 1.0, 0.0);
-    drawCity(scene.distance);
+    drawCity(scene.distance, scene.lowDetail);
     for (const auto& segment : scene.segments) {
         drawTrack(segment.nearZ, scene.distance);
     }
     for (const auto& obstacle : scene.obstacles) {
         drawObstacle(obstacle);
+    }
+    if (scene.nitroPickup) {
+        const auto& pickup = *scene.nitroPickup;
+        glPushMatrix();
+        glTranslated(pickup.x, pickup.y, pickup.z);
+        glRotated(scene.distance * 6.0, 0.0, 1.0, 0.0);
+        glScaled(0.38, 0.48, 0.38);
+        glColor3f(1.0f, 0.76f, 0.13f);
+        glutSolidOctahedron();
+        glPopMatrix();
     }
     drawCar(scene.playerPosition, scene.boosting);
 }

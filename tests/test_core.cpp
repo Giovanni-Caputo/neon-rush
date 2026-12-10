@@ -57,6 +57,8 @@ void testObstacles() {
     const double beforeCrash = obstacles.boxes().front().min.z;
     check(obstacles.advance(12, player, stationary), "colisao mesmo ao atravessar o jogador");
     check(obstacles.boxes().front().min.z == beforeCrash, "colisao congela obstaculos");
+    check(!obstacles.advance(12, player, stationary, true)
+          && obstacles.boxes().front().min.z > beforeCrash, "nitro atravessa e move obstaculos");
 
     obstacles.reset(42);
     check(obstacles.boxes().size() == 1 && obstacles.boxes().front().min.x == initial.min.x

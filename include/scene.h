@@ -2,6 +2,7 @@
 
 #include "collision.h"
 
+#include <optional>
 #include <vector>
 
 namespace neon {
@@ -15,6 +16,8 @@ struct SceneView {
     const std::vector<Aabb>& obstacles;
     double distance = 0.0;
     bool boosting = false;
+    std::optional<Point3> nitroPickup;
+    bool lowDetail = false;
 };
 
 // Pontos de integração a implementar pelo grupo após criar o contexto OpenGL.

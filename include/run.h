@@ -13,7 +13,8 @@ public:
     MenuResult handleAction(MenuAction action);
 
     // true confirma o passo: o chamador pode aplicar a pose e mover a pista.
-    bool step(double distance, const Aabb& player, const Point3& playerMovement);
+    bool step(double distance, const Aabb& player, const Point3& playerMovement,
+              bool invulnerable = false);
 
 private:
     unsigned seed_;

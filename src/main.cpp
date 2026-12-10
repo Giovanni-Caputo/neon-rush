@@ -14,9 +14,25 @@ neon::FrameClock clock;
 int lane = neon::initialLane;
 double liftSpeed = 0.0;
 double boostTime = 0.0;
-double boostCharge = 1.0;
+bool nitroReady = false;
+double pickupAt = 188.0;
+int pickupLane = 0;
+bool showTiming = false;
+using Clock = neon::FrameClock::Clock;
+Clock::time_point lastFrame{};
+double frameMs = 0.0;
+double drawMs = 0.0;
 neon::SceneView scene{{neon::laneCenters[neon::initialLane], neon::groundY, neon::playerZ},
-                      segments, run.obstacleBoxes()};
+                      segments, run.obstacleBoxes(), 0.0, false, std::nullopt, false};
+
+void updatePickup() {
+    const double z = scene.distance - pickupAt;
+    if (z >= neon::spawnZ) {
+        scene.nitroPickup = neon::Point3{neon::laneCenters[pickupLane], 0.55, z};
+    } else {
+        scene.nitroPickup.reset();
+    }
+}
 
 int difficultyLevel() {
     return 1 + static_cast<int>(std::min(5.0, run.game().distance() / 90.0));
@@ -45,9 +61,15 @@ void drawHud() {
         print(height - 54, view.score);
         print(height - 80, view.instructions);
     }
-    print(height - 108, "Espaco: jato  |  B: boost");
-    print(height - 134, "Boost " + std::to_string(static_cast<int>(boostCharge * 100)) + "%");
+    print(height - 108, "Espaco: jato | B: nitro");
+    print(height - 134, scene.boosting ? "NITRO ATIVO" :
+                         nitroReady ? "NITRO PRONTO" : "NITRO VAZIO");
     print(height - 160, "Nivel " + std::to_string(difficultyLevel()));
+    if (showTiming) {
+        print(height - 186, "Quadro " + std::to_string(static_cast<int>(frameMs)) +
+              " ms | desenho + troca " + std::to_string(static_cast<int>(drawMs)) + " ms");
+        print(height - 212, scene.lowDetail ? "F4: detalhe reduzido" : "F4: detalhe normal");
+    }
     glPopMatrix();
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
@@ -56,10 +78,16 @@ void drawHud() {
 }
 
 void display() {
+    const auto now = Clock::now();
+    if (lastFrame != Clock::time_point{}) {
+        frameMs = std::chrono::duration<double, std::milli>(now - lastFrame).count();
+    }
+    lastFrame = now;
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     neon::drawScene(scene);
     drawHud();
     glutSwapBuffers();
+    drawMs = std::chrono::duration<double, std::milli>(Clock::now() - now).count();
 }
 
 void moveLane(int change) {
@@ -76,7 +104,10 @@ void action(neon::MenuAction command) {
         scene.boosting = false;
         liftSpeed = 0.0;
         boostTime = 0.0;
-        boostCharge = 1.0;
+        nitroReady = false;
+        pickupAt = 188.0;
+        pickupLane = 0;
+        updatePickup();
     }
     clock.reset();
     glutPostRedisplay();
@@ -94,15 +125,19 @@ void keyboard(unsigned char key, int, int) {
     if (key == ' ' && scene.playerPosition.y == neon::groundY && liftSpeed == 0.0) {
         liftSpeed = 10.0;
     }
-    if ((key == 'b' || key == 'B') && boostCharge >= 1.0) {
-        boostCharge = 0.0;
-        boostTime = 0.9;
+    if ((key == 'b' || key == 'B') && nitroReady && boostTime == 0.0) {
+        nitroReady = false;
+        boostTime = 3.0;
+        scene.boosting = true;
     }
 }
 
 void arrows(int key, int, int) {
     if (key == GLUT_KEY_LEFT) moveLane(-1);
     if (key == GLUT_KEY_RIGHT) moveLane(1);
+    if (key == GLUT_KEY_F3) showTiming = !showTiming;
+    if (key == GLUT_KEY_F4) scene.lowDetail = !scene.lowDetail;
+    glutPostRedisplay();
 }
 
 void update(int) {
@@ -118,14 +153,30 @@ void update(int) {
                                                        - 0.5 * gravity * dt * dt);
         const double boostStep = std::min(dt, boostTime);
         const double speed = 16.0 + 3.0 * (difficultyLevel() - 1);
-        if (run.step(speed * dt + 7.0 * boostStep, player, {move, nextY - position.y, 0.0})) {
+        const double traveled = speed * dt + 7.0 * boostStep;
+        const neon::Point3 playerMovement{move, nextY - position.y, 0.0};
+        if (run.step(traveled, player, playerMovement, boostTime > 0.0)) {
+            if (scene.nitroPickup) {
+                const auto& pickup = *scene.nitroPickup;
+                const neon::Aabb box{{pickup.x - 0.4, pickup.y - 0.4, pickup.z - 0.4},
+                                     {pickup.x + 0.4, pickup.y + 0.4, pickup.z + 0.4}};
+                if (neon::overlapsDuringStep(player, playerMovement, box, {0.0, 0.0, traveled})) {
+                    nitroReady = true;
+                    pickupAt += 288.0;
+                    pickupLane = 2 - pickupLane;
+                }
+            }
             scene.playerPosition.x += move;
             scene.playerPosition.y = nextY;
             scene.distance = run.game().distance();
             liftSpeed = nextY > neon::groundY ? liftSpeed - gravity * dt : 0.0;
             boostTime -= boostStep;
-            boostCharge = std::min(1.0, boostCharge + (dt - boostStep) / 5.0);
             scene.boosting = boostTime > 0.0;
+            if (scene.distance > pickupAt + 3.0) {
+                pickupAt += 288.0;
+                pickupLane = 2 - pickupLane;
+            }
+            updatePickup();
         }
         glutPostRedisplay();
     }
