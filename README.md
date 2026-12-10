@@ -21,7 +21,7 @@ make test
 
 Use GCC/G++ do UCRT64 no terminal integrado do VS Code. A compilação de testes usa C++17 e os avisos `-Wall -Wextra -Wpedantic`. Ela independe das bibliotecas gráficas e também pode ser executada com `wsl -- make test` a partir do PowerShell, com GCC e Make instalados no Ubuntu.
 
-Quando o grupo integrar `src/main.cpp` e os módulos gráficos, use `make app` no UCRT64 para vincular FreeGLUT, OpenGL e GLU. Execute com `./build/NeonRush.exe`. Use `make clean` para remover binários e objetos gerados.
+Para testar a janela inicial, use `make app` no UCRT64 e execute `./build/NeonRush.exe`. No PowerShell com WSL gráfico e as bibliotecas de desenvolvimento FreeGLUT e GLU, use `wsl -- make app "OPENGL_LIBS=-lglut -lGLU -lGL"` e depois `wsl -- ./build/NeonRush.exe`. A janela exibe um fundo azul-escuro e fecha por Esc ou pelo X. A pista e o carro serão ligados ao callback de desenho pelo grupo.
 
 Para distribuir a versão Windows, inspecione `objdump -p build/NeonRush.exe | grep 'DLL Name'` e repita para as DLLs do UCRT64 identificadas. Distribua junto do executável as DLLs redistribuíveis efetivamente importadas, incluindo a do FreeGLUT e, se listadas direta ou transitivamente, as do runtime GCC e C++. Use os arquivos do mesmo ambiente UCRT64 e preserve os avisos de licença aplicáveis. OpenGL e GLU do sistema são fornecidos pelo Windows. Valide o pacote em outro computador sem o UCRT64 no PATH.
 
