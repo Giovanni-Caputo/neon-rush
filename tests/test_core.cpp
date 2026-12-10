@@ -1,6 +1,8 @@
 #include "collision.h"
 #include "config.h"
 #include "frame_clock.h"
+#include "obstacles.h"
+#include "run.h"
 #include "scene.h"
 #include "ui.h"
 
@@ -41,6 +43,34 @@ void testFrameClock() {
     check(clock.tick(start + 2s) == 0.05, "atraso longo limitado a 50 ms");
     clock.reset(start + 5s);
     check(clock.tick(start + 5s + 10ms) == 0.01, "retomada sem tempo acumulado");
+}
+
+void testObstacles() {
+    neon::Obstacles obstacles(42);
+    const auto initial = obstacles.boxes().front();
+    const neon::Aabb player{{initial.min.x, 0, -1}, {initial.max.x, 1, 1}};
+    const neon::Point3 stationary{0, 0, 0};
+    for (int step = 0; step < 3; ++step) {
+        check(!obstacles.advance(neon::obstacleSpacing, player, stationary),
+              "obstaculo ainda distante");
+    }
+    const double beforeCrash = obstacles.boxes().front().min.z;
+    check(obstacles.advance(12, player, stationary), "colisao mesmo ao atravessar o jogador");
+    check(obstacles.boxes().front().min.z == beforeCrash, "colisao congela obstaculos");
+
+    obstacles.reset(42);
+    check(obstacles.boxes().size() == 1 && obstacles.boxes().front().min.x == initial.min.x
+          && obstacles.boxes().front().min.z == initial.min.z, "reset reproduz geracao inicial");
+    const neon::Aabb outsideTrack{{10, 0, -1}, {11, 1, 1}};
+    for (int step = 0; step < 1000; ++step) {
+        check(!obstacles.advance(1.3, outsideTrack, stationary), "fora da pista sem colisao");
+        const auto& boxes = obstacles.boxes();
+        check(!boxes.empty() && boxes.size() <= 4, "quantidade de obstaculos limitada");
+        for (std::size_t i = 1; i < boxes.size(); ++i) {
+            const double spacing = boxes[i - 1].min.z - boxes[i].min.z;
+            check(spacing > 23.999 && spacing < 24.001, "espacamento preservado apos geracao");
+        }
+    }
 }
 
 void testSweptCollision() {
@@ -112,12 +142,37 @@ void testGameAndMenu() {
     check(handleMenuAction(game, MenuAction::Start).resetWorld
           && game.state() == GameState::Playing, "nova partida apos retorno ao menu");
 }
+
+void testRun() {
+    using namespace neon;
+    Run run(42);
+    const auto initial = run.obstacleBoxes().front();
+    const Aabb player{{initial.min.x, 0, -1}, {initial.max.x, 1, 1}};
+    const Point3 stationary{0, 0, 0};
+    check(!run.step(1, player, stationary), "menu congela partida");
+    check(run.handleAction(MenuAction::Start).resetWorld, "inicia partida integrada");
+    check(run.step(24, player, stationary), "passo ativo");
+    run.handleAction(MenuAction::TogglePause);
+    const auto paused = run.obstacleBoxes().front().min.z;
+    check(!run.step(24, player, stationary) && run.game().distance() == 24
+          && run.obstacleBoxes().front().min.z == paused, "pausa congela mundo e pontuacao");
+    run.handleAction(MenuAction::TogglePause);
+    check(run.step(24, player, stationary) && run.step(24, player, stationary),
+          "partida continua apos pausa");
+    check(!run.step(12, player, stationary) && run.game().state() == GameState::GameOver
+          && run.game().distance() == 72, "colisao encerra partida sem pontuar");
+    check(run.handleAction(MenuAction::Restart).resetWorld && run.game().distance() == 0
+          && run.game().state() == GameState::Playing && run.obstacleBoxes().size() == 1
+          && run.obstacleBoxes().front().min.z == initial.min.z, "reinicio restaura mundo");
+}
 }
 
 int main() {
     testFrameClock();
+    testObstacles();
+    testRun();
     testCollision();
     testSweptCollision();
     testGameAndMenu();
-    std::cout << "Testes de tempo, colisao, estados e menu aprovados.\n";
+    std::cout << "Testes de tempo, colisao, menu e partida aprovados.\n";
 }

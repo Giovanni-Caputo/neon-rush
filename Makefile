@@ -3,7 +3,7 @@ CXXFLAGS += -std=c++17 -Wall -Wextra -Wpedantic
 CPPFLAGS += -Iinclude
 
 BUILD := build
-CORE := collision game ui
+CORE := collision game obstacles run ui
 CORE_OBJECTS := $(addprefix $(BUILD)/,$(addsuffix .o,$(CORE)))
 APP_SOURCES := $(filter-out $(addprefix src/,$(addsuffix .cpp,$(CORE))),$(wildcard src/*.cpp))
 APP_OBJECTS := $(patsubst src/%.cpp,$(BUILD)/%.o,$(APP_SOURCES))

@@ -1,0 +1,55 @@
+#include "obstacles.h"
+
+#include "config.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace neon {
+Obstacles::Obstacles(unsigned seed) {
+    reset(seed);
+}
+
+void Obstacles::reset(unsigned seed) {
+    random_.seed(seed);
+    boxes_.clear();
+    spawn(spawnZ);
+}
+
+const std::vector<Aabb>& Obstacles::boxes() const noexcept {
+    return boxes_;
+}
+
+bool Obstacles::advance(double distance, const Aabb& player, const Point3& playerMovement) {
+    if (!std::isfinite(distance) || distance < 0.0 || distance > obstacleSpacing) {
+        return false;
+    }
+    for (const auto& box : boxes_) {
+        if (overlapsDuringStep(player, playerMovement, box, {0.0, 0.0, distance})) {
+            return true;
+        }
+    }
+    for (auto& box : boxes_) {
+        box.min.z += distance;
+        box.max.z += distance;
+    }
+
+    const double lastCenterZ = boxes_.back().min.z + obstacleHalfDepth;
+    if (lastCenterZ >= spawnZ + obstacleSpacing) {
+        spawn(lastCenterZ - obstacleSpacing);
+    }
+    boxes_.erase(std::remove_if(boxes_.begin(), boxes_.end(), [](const Aabb& box) {
+        return box.min.z > obstacleCullZ;
+    }), boxes_.end());
+    return false;
+}
+
+void Obstacles::spawn(double centerZ) {
+    std::uniform_int_distribution<std::size_t> lane(0, laneCenters.size() - 1);
+    const double x = laneCenters[lane(random_)];
+    boxes_.push_back({
+        {x - obstacleHalfWidth, groundY, centerZ - obstacleHalfDepth},
+        {x + obstacleHalfWidth, groundY + obstacleHeight, centerZ + obstacleHalfDepth}
+    });
+}
+}

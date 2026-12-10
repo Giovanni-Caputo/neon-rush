@@ -15,3 +15,7 @@ Em 30/11/2026, a IA implementou e testou a detecção contínua por AABB em `inc
 Em 30/11/2026, a IA acrescentou a ação auxiliar de retorno ao menu após a derrota, testes da transição e a sequência de integração da primeira cena. O mapeamento da tecla M no FreeGLUT cabe ao grupo.
 
 Em 30/11/2026, a IA acrescentou um relógio auxiliar C++17 para limitar o tempo de quadro e testou o comportamento em atrasos e retomadas.
+
+Em 10/12/2026, a IA implementou a função auxiliar de geração, avanço, remoção e colisão dos primeiros obstáculos e acrescentou testes. O grupo conecta a posição do veículo, o loop e o desenho dos obstáculos.
+
+Em 10/12/2026, a IA integrou obstáculos, colisão, estados e pontuação no módulo `Run` e testou uma partida simulada em C++.

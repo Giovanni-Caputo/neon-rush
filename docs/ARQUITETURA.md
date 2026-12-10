@@ -38,4 +38,8 @@ AABB conta contato exato em face, aresta ou vértice. Cada caixa precisa de limi
 
 ## Integração da colisão contínua
 
+Crie `Run` com uma semente e passe `obstacleBoxes()` para `SceneView`. Encaminhe as teclas de menu a `handleAction` e, ao receber `resetWorld`, restaure jogador, pista e relógio. Use `menuView(run.game())` para obter os textos do HUD. Em cada subpasso ativo, calcule a caixa inicial do jogador e o deslocamento proposto. Chame `step(velocidade * dt, caixa, deslocamento)` e aplique a pose e o avanço da pista somente quando o retorno for `true`. A partida atualiza os obstáculos e a pontuação internamente e registra a derrota em caso de contato.
+
+Cada fileira inicial ocupa uma faixa, sorteada com semente reproduzível. O espaçamento é de 24 unidades. Ajuste a velocidade máxima após medir a troca de faixa no protótipo.
+
 `overlapsDuringStep` recebe as duas caixas no início do mesmo subpasso e o deslocamento total de cada uma. As caixas devem ter dimensões fixas e deslocamentos finitos e lineares ao longo do subpasso. A função cruza os intervalos de sobreposição dos três eixos com o intervalo normalizado de 0 a 1 e inclui contato nos extremos. Use a posição interpolada do veículo como origem da caixa. Teste antes de remover ou reciclar entidades e trate cada reciclagem como uma nova entidade para efeito da consulta. Se o trajeto muda de direção dentro do passo, consulte cada trecho linear separadamente.
