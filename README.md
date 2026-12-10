@@ -6,6 +6,12 @@ A Fase 0 contém contratos para a cena e módulos C++17 para colisão, estados, 
 
 ## Compilação e testes
 
+### Protótipo jogável no terminal
+
+Na pasta do projeto, rode `wsl -- make demo` pelo PowerShell com GCC e Make instalados no WSL. Em um terminal Linux ou MSYS2 UCRT64 com essas ferramentas, rode `make demo`.
+
+Use **Enter** para começar, **A/D** para trocar de faixa, **P** para pausar ou retomar, **R** para reiniciar, **M** para voltar ao menu após a derrota e **Q** para sair. O veículo é `@` e os obstáculos são `X`. O protótipo em texto usa a lógica em C++ do jogo e permite testar a dificuldade, a colisão e o fluxo da partida antes da integração 3D.
+
 No terminal **MSYS2 UCRT64** do Windows, a partir da pasta do projeto:
 
 ```bash

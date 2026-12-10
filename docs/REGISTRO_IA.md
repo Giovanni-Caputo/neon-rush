@@ -19,3 +19,5 @@ Em 30/11/2026, a IA acrescentou um relógio auxiliar C++17 para limitar o tempo 
 Em 10/12/2026, a IA implementou a função auxiliar de geração, avanço, remoção e colisão dos primeiros obstáculos e acrescentou testes. O grupo conecta a posição do veículo, o loop e o desenho dos obstáculos.
 
 Em 10/12/2026, a IA integrou obstáculos, colisão, estados e pontuação no módulo `Run` e testou uma partida simulada em C++.
+
+A IA criou um protótipo auxiliar em terminal para testar controles, dificuldade e o ciclo de partida antes da integração da cena em OpenGL pelo grupo.

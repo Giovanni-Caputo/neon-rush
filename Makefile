@@ -9,11 +9,20 @@ APP_SOURCES := $(filter-out $(addprefix src/,$(addsuffix .cpp,$(CORE))),$(wildca
 APP_OBJECTS := $(patsubst src/%.cpp,$(BUILD)/%.o,$(APP_SOURCES))
 OPENGL_LIBS ?= -lfreeglut -lopengl32 -lglu32 -lm
 
-.PHONY: all test app clean
+.PHONY: all test demo app clean
 all: $(BUILD)/neon_tests.exe
 
 test: all
 	./$(BUILD)/neon_tests.exe
+
+demo: $(BUILD)/NeonRushDemo.exe
+	./$(BUILD)/NeonRushDemo.exe
+
+$(BUILD)/NeonRushDemo.exe: $(CORE_OBJECTS) $(BUILD)/terminal_demo.o
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o "$@"
+
+$(BUILD)/terminal_demo.o: tests/terminal_demo.cpp | $(BUILD)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c "$<" -o "$@"
 
 app:
 ifeq ($(wildcard src/main.cpp),)
@@ -39,6 +48,6 @@ $(BUILD):
 	mkdir -p "$@"
 
 clean:
-	rm -f $(BUILD)/*.o $(BUILD)/*.d $(BUILD)/neon_tests.exe $(BUILD)/NeonRush.exe
+	rm -f $(BUILD)/*.o $(BUILD)/*.d $(BUILD)/neon_tests.exe $(BUILD)/NeonRush.exe $(BUILD)/NeonRushDemo.exe
 
 -include $(wildcard $(BUILD)/*.d)
