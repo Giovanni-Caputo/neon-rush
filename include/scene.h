@@ -14,6 +14,7 @@ struct SceneView {
     const std::vector<TrackSegment>& segments;
     const std::vector<Aabb>& obstacles;
     double distance = 0.0;
+    bool boosting = false;
 };
 
 // Pontos de integração a implementar pelo grupo após criar o contexto OpenGL.

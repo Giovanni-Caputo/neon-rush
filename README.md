@@ -4,6 +4,8 @@ Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integra
 
 A versão 3D tem pista de três faixas, obstáculos, colisão e pontuação por distância.
 
+Na corrida 3D, **Espaço** aciona os jatos verticais para passar sobre obstáculos. **B** aciona um boost curto quando a carga chega a 100%. Durante a partida, o boost recarrega sozinho e a velocidade base sobe a cada 90 pontos até o nível 6.
+
 ## Compilação e testes
 
 ### Protótipo jogável no terminal

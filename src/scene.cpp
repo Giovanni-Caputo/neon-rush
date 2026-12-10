@@ -38,11 +38,40 @@ void drawTrack(double nearZ, double distance) {
     glEnd();
 }
 
-void drawCar(const Point3& position) {
+void drawCity(double distance) {
+    constexpr double spacing = 10.0;
+    constexpr int blocks = 10;
+    constexpr double cycle = spacing * blocks;
+    const double progress = std::fmod(distance, cycle);
+    for (int block = 0; block < blocks; ++block) {
+        const double z = 12.0 - std::fmod(7.0 + block * spacing + cycle - progress, cycle);
+        const double height = 4.0 + (block * 7 % 9);
+        for (double x : {-9.0, 9.0}) {
+            glPushMatrix();
+            glTranslated(x, height / 2, z);
+            glScaled(4.0, height, 5.0);
+            glColor3f(0.10f, 0.08f, 0.22f);
+            glutSolidCube(1.0);
+            glColor3f(0.44f, 0.13f, 0.62f);
+            glutWireCube(1.002);
+            glPopMatrix();
+
+            glColor3f(0.18f, 0.70f, 0.87f);
+            glBegin(GL_LINES);
+            for (double y = 1.0; y < height; y += 1.1) {
+                glVertex3d(x - 1.4, y, z + 2.51);
+                glVertex3d(x + 1.4, y, z + 2.51);
+            }
+            glEnd();
+        }
+    }
+}
+
+void drawCar(const Point3& position, bool boosting) {
     glPushMatrix();
     glTranslated(position.x, position.y, position.z);
 
-    glColor3f(0.08f, 0.76f, 0.95f);
+    glColor3f(0.16f, 0.22f, 0.34f);
     glPushMatrix();
     glTranslated(0.0, 0.27, 0.0);
     glScaled(1.35, 0.42, 2.2);
@@ -63,6 +92,27 @@ void drawCar(const Point3& position) {
     glVertex3d(0.52, 0.29, 1.11);
     glVertex3d(-0.52, 0.29, 1.11);
     glEnd();
+
+    for (double x : {-0.49, 0.49}) {
+        glPushMatrix();
+        glTranslated(x, 0.23, 0.90);
+        glScaled(0.32, 0.28, 0.48);
+        glColor3f(0.10f, 0.83f, 1.0f);
+        glutSolidCube(1.0);
+        glPopMatrix();
+
+        glColor3f(0.33f, 0.85f, 1.0f);
+        glBegin(GL_TRIANGLES);
+        glVertex3d(x - 0.12, 0.24, 1.15);
+        glVertex3d(x + 0.12, 0.24, 1.15);
+        glVertex3d(x, 0.24, boosting ? 2.25 : 1.43);
+        if (position.y > groundY) {
+            glVertex3d(x - 0.10, 0.14, 0.82);
+            glVertex3d(x + 0.10, 0.14, 0.82);
+            glVertex3d(x, std::max(-position.y, -0.75), 0.91);
+        }
+        glEnd();
+    }
     glPopMatrix();
 }
 
@@ -94,12 +144,13 @@ void drawScene(const SceneView& scene) {
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0.0, 4.0, 8.0, 0.0, 0.0, -12.0, 0.0, 1.0, 0.0);
+    drawCity(scene.distance);
     for (const auto& segment : scene.segments) {
         drawTrack(segment.nearZ, scene.distance);
     }
     for (const auto& obstacle : scene.obstacles) {
         drawObstacle(obstacle);
     }
-    drawCar(scene.playerPosition);
+    drawCar(scene.playerPosition, scene.boosting);
 }
 }
