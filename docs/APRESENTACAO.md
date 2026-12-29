@@ -22,7 +22,7 @@ Giovanni — O Neon Rush é um jogo de corrida infinita em 3D, feito em C++17 e 
 
 **2. Como se joga**
 
-Giovanni — A/D e as setas trocam de faixa. Espaço aciona os jatos. A distância aparece em metros e cada moeda vale 100 pontos. Cada cristal dá 25% de carga. Com quatro, B ativa o nitro por quatro segundos. Agora o Gabriel vai explicar como o código monta a cena.
+Giovanni — A/D e as setas trocam de faixa. Espaço aciona os jatos. Cada metro vale um ponto e cada moeda vale 100. Cada cristal dá 25% de carga. Com quatro cristais, B ativa o nitro. Ele começa com quatro segundos e ganha mais um segundo a cada 25 moedas na mesma corrida. Agora o Gabriel vai explicar como o código monta a cena.
 
 **3. Câmera e projeção**
 
@@ -34,7 +34,7 @@ Gabriel — Faces planas, cubos e cilindros compõem a cena. Na moeda, a matriz 
 
 **5. Movimento e obstáculos**
 
-Guilherme — Enquanto a corrida avança, as marcas da pista se deslocam e os prédios reaparecem ao fundo. O jogo gera fileiras de barreiras a cada 24 metros. Nas duplas, a seta indica a faixa aberta. A velocidade sobe a cada 90 metros até o nível 6, o que reduz o tempo para desviar.
+Guilherme — As marcas da pista se deslocam e os prédios reaparecem ao fundo. O jogo gera fileiras de barreiras a cada 24 metros. Nas duplas, a seta indica a faixa aberta. Nas travessas amarelas, o carro passa por baixo. A velocidade aumenta gradualmente e o nível sobe a cada quilômetro.
 
 **6. Colisão e demonstração**
 
@@ -55,7 +55,7 @@ Reserve cerca de dois minutos, ajustando ao tempo concedido pelo professor.
 ## Material de entrega
 
 - Código-fonte público. [GitHub](https://github.com/Giovanni-Caputo/neon-rush)
-- ZIP Windows x64 com executável, DLLs, licenças e instruções. [Download](https://github.com/Giovanni-Caputo/neon-rush/releases/download/windows-x64-2026-12-10/NeonRush-Windows-x64.zip)
+- ZIP Windows x64 da reconstrução com executável, trilha, DLLs, licenças e instruções. [Download](https://github.com/Giovanni-Caputo/neon-rush/releases/download/final-reconstruido/NeonRush-Windows-x64-Reconstruido.zip)
 - Seis slides editáveis no Spaces. Exporte em PowerPoint para anexar à submissão e levar uma cópia offline.
 - GDD opcional. [GDD.md](GDD.md)
 

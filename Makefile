@@ -8,6 +8,9 @@ CORE_OBJECTS := $(addprefix $(BUILD)/,$(addsuffix .o,$(CORE)))
 APP_SOURCES := $(filter-out $(addprefix src/,$(addsuffix .cpp,$(CORE))),$(wildcard src/*.cpp))
 APP_OBJECTS := $(patsubst src/%.cpp,$(BUILD)/%.o,$(APP_SOURCES))
 OPENGL_LIBS ?= -lfreeglut -lopengl32 -lglu32 -lm
+ifeq ($(OS),Windows_NT)
+APP_LIBS += -lwinmm
+endif
 
 .PHONY: all test demo app clean
 all: $(BUILD)/neon_tests.exe
@@ -32,7 +35,7 @@ else
 app: $(BUILD)/NeonRush.exe
 
 $(BUILD)/NeonRush.exe: $(CORE_OBJECTS) $(APP_OBJECTS)
-	$(CXX) $(LDFLAGS) $^ $(OPENGL_LIBS) $(LDLIBS) -o "$@"
+	$(CXX) $(LDFLAGS) $^ $(OPENGL_LIBS) $(APP_LIBS) $(LDLIBS) -o "$@"
 endif
 
 $(BUILD)/neon_tests.exe: $(CORE_OBJECTS) $(BUILD)/test_core.o

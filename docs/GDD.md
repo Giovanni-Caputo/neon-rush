@@ -15,7 +15,7 @@
 | R | Reiniciar |
 | Esc | Sair |
 | Espaço | Acionar jatos verticais |
-| B | Ativar nitro com carga completa |
+| B | Ativar nitro com carga completa. A duração aumenta com as moedas |
 | M | Voltar ao menu após a derrota |
 
 O veículo começa na faixa central e faz transições laterais suaves. A distância começa em zero, aumenta durante a corrida e congela na pausa ou na derrota. Uma colisão fatal leva à tela GAME OVER com pontuação final e comandos para reinício e saída. O reinício ocorre na mesma janela e restaura o mundo. A dificuldade pode elevar a velocidade e variar combinações de obstáculos respeitando o tempo de reação e de troca de faixa.
@@ -35,9 +35,10 @@ C++17, OpenGL compatível com as aulas, FreeGLUT, GLU, Git, Windows e MSYS2 UCRT
 
 | Estado | Conteúdo |
 |---|---|
-| Implementado | Cena 3D, três faixas, obstáculos simples e duplos, seta da faixa livre, AABB contínua, distância em metros, moedas de 100 pontos, menu, pausa, derrota e reinício |
-| Implementado | Jatos verticais e nitro com quatro coletas de 25%, quatro segundos de invulnerabilidade e aviso visual de fim |
-| Opcional | Recorde persistente, áudio, iluminação avançada e modularização do piso |
+| Implementado | Cena 3D, três faixas, obstáculos simples, duplos e elevados, faixa livre sinalizada, AABB contínua, pontos por distância e moedas, recorde da sessão, menu, pausa, derrota e reinício |
+| Implementado | Jatos verticais e nitro com quatro coletas de 25%, duração base de quatro segundos e um segundo adicional por 25 moedas |
+| Implementado | Trilha opcional no Windows e nível medido por quilômetro |
+| Opcional | Recorde persistente, efeitos sonoros, iluminação avançada e modularização do piso |
 
 ## 6. Preparação da apresentação final
 

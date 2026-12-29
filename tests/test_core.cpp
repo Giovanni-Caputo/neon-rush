@@ -2,6 +2,7 @@
 #include "config.h"
 #include "frame_clock.h"
 #include "obstacles.h"
+#include "race_rules.h"
 #include "run.h"
 #include "scene.h"
 #include "ui.h"
@@ -120,6 +121,21 @@ void testSweptCollision() {
           "sobreposicao inicial");
 }
 
+void testReconstructedRules() {
+    check(neon::levelAt(999.9) == 1 && neon::levelAt(1000.0) == 2
+          && neon::levelAt(5000.0) == 6, "progressao por quilometro");
+    check(neon::speedAt(0.0) == 14.0 && neon::speedAt(600.0) == 31.0
+          && neon::speedAt(1000.0) > 31.0, "aceleracao gradual");
+    check(neon::nitroDurationFor(24) == 4 && neon::nitroDurationFor(25) == 5
+          && neon::nitroDurationFor(50) == 6, "bonus de nitro por moedas");
+    check(neon::racePoints(102.9, 2) == 302, "pontos somam distancia e moedas");
+    const neon::Aabb overhead{{-4.5, neon::overheadBarrierClearance, -3}, {4.5, 3.8, -2}};
+    const neon::Aabb car{{-0.675, 0.06, -1.1}, {0.675, 0.79, 1.1}};
+    check(!neon::overlapsDuringStep(car, {0, 0, 0}, overhead, {0, 0, 4})
+          && neon::overlapsDuringStep(car, {0, 2, 0}, overhead, {0, 0, 4}),
+          "barreira elevada permite passagem por baixo");
+}
+
 void testGameAndMenu() {
     using namespace neon;
     Game game;
@@ -194,6 +210,7 @@ int main() {
     testRun();
     testCollision();
     testSweptCollision();
+    testReconstructedRules();
     testGameAndMenu();
     std::cout << "Testes de tempo, colisao, menu e partida aprovados.\n";
 }

@@ -101,6 +101,31 @@ void drawTrack(double nearZ, double distance) {
     glEnd();
 }
 
+void drawHotelSign(double x, double z, bool pinkSign) {
+    glPushMatrix();
+    glTranslated(x, 1.3, z);
+    glColor3f(0.09f, 0.045f, 0.16f);
+    glBegin(GL_QUADS);
+    glVertex3d(-0.36, 0, 0); glVertex3d(0.36, 0, 0);
+    glVertex3d(0.36, 2.55, 0); glVertex3d(-0.36, 2.55, 0);
+    glEnd();
+    if (pinkSign) glColor3f(1.0f, 0.37f, 0.78f);
+    else glColor3f(0.30f, 0.91f, 1.0f);
+    glBegin(GL_LINE_LOOP);
+    glVertex3d(-0.36, 0, 0.01); glVertex3d(0.36, 0, 0.01);
+    glVertex3d(0.36, 2.55, 0.01); glVertex3d(-0.36, 2.55, 0.01);
+    glEnd();
+    constexpr const char* label = "HOTEL";
+    for (int i = 0; i < 5; ++i) {
+        glPushMatrix();
+        glTranslated(-0.145, 2.11 - i * 0.43, 0.02);
+        glScaled(0.0028, 0.0032, 1);
+        glutStrokeCharacter(GLUT_STROKE_MONO_ROMAN, label[i]);
+        glPopMatrix();
+    }
+    glPopMatrix();
+}
+
 void drawCity(double distance, bool lowDetail) {
     constexpr double spacing = 10.0;
     constexpr int blocks = 10;
@@ -129,6 +154,9 @@ void drawCity(double distance, bool lowDetail) {
             glVertex3d(inner, height, z + 2.51);
             glVertex3d(x > 0.0 ? x + 2.0 : x - 2.0, height, z + 2.51);
             glEnd();
+            if (z > -65 && block % 2 == 0) {
+                drawHotelSign(x > 0.0 ? x - 1.4 : x + 1.4, z + 2.6, (block % 4 == 0) != (x > 0));
+            }
             if (lowDetail || z <= -38.0) continue;
             glColor3f(0.18f, 0.70f, 0.87f);
             glBegin(GL_LINES);
@@ -228,12 +256,30 @@ void drawObstacle(const Aabb& box) {
                  (box.min.z + box.max.z) / 2);
     glScaled(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z);
     const bool tall = box.max.y - box.min.y >= tallObstacleHeight;
-    if (tall) glColor3f(0.40f, 0.10f, 0.65f);
+    const bool jumpBarrier = box.max.x - box.min.x >= trackWidth;
+    if (jumpBarrier) glColor3f(0.40f, 0.22f, 0.04f);
+    else if (tall) glColor3f(0.40f, 0.10f, 0.65f);
     else glColor3f(0.65f, 0.06f, 0.20f);
     glutSolidCube(1.0);
-    if (tall) glColor3f(0.82f, 0.53f, 1.0f);
+    if (jumpBarrier) glColor3f(1.0f, 0.73f, 0.24f);
+    else if (tall) glColor3f(0.82f, 0.53f, 1.0f);
     else glColor3f(1.0f, 0.37f, 0.30f);
     glutWireCube(1.005);
+    if (jumpBarrier) {
+        glBegin(GL_LINES);
+        for (double x = -0.45; x < 0.45; x += 0.10) {
+            glVertex3d(x, -0.29, 0.504); glVertex3d(x + 0.045, 0, 0.504);
+            glVertex3d(x + 0.045, 0, 0.504); glVertex3d(x, 0.29, 0.504);
+        }
+        glEnd();
+    } else if (!tall) {
+        glBegin(GL_QUADS);
+        for (double y : {-0.27, -0.04, 0.19}) {
+            glVertex3d(-0.36, y, 0.504); glVertex3d(0.36, y, 0.504);
+            glVertex3d(0.32, y + 0.065, 0.504); glVertex3d(-0.40, y + 0.065, 0.504);
+        }
+        glEnd();
+    }
     glPopMatrix();
 }
 
@@ -242,6 +288,13 @@ void drawLaneArrow(const Aabb& first, const Aabb& second) {
     const double x = -occupiedX; // Os três centros somam zero.
     const double y = groundY + 0.025;
     const double tip = first.max.z + 4.0;
+    glColor3f(0.30f, 0.07f, 0.40f);
+    glBegin(GL_QUADS);
+    glVertex3d(x - 0.9, y - 0.003, tip - 0.6);
+    glVertex3d(x + 0.9, y - 0.003, tip - 0.6);
+    glVertex3d(x + 0.9, y - 0.003, tip + 4.3);
+    glVertex3d(x - 0.9, y - 0.003, tip + 4.3);
+    glEnd();
     glColor3f(0.17f, 1.0f, 0.66f);
     glBegin(GL_TRIANGLES);
     glVertex3d(x, y, tip);

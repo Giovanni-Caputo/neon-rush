@@ -14,8 +14,9 @@ void Obstacles::reset(unsigned seed) {
     random_.seed(seed);
     boxes_.clear();
     rowPattern_ = 0;
-    openLane_ = initialLane;
-    spawn(spawnZ);
+    openingPattern_ = 0;
+    boxes_.push_back({{-obstacleHalfWidth, groundY, spawnZ - obstacleHalfDepth},
+                      {obstacleHalfWidth, groundY + obstacleHeight, spawnZ + obstacleHalfDepth}});
 }
 
 const std::vector<Aabb>& Obstacles::boxes() const noexcept {
@@ -48,23 +49,35 @@ bool Obstacles::advance(double distance, const Aabb& player, const Point3& playe
 }
 
 void Obstacles::spawn(double centerZ) {
-    const double height = rowPattern_ == 2 || rowPattern_ == 5
-        ? tallObstacleHeight : obstacleHeight;
-    const auto addWall = [&](double x) {
+    enum class Row { Low, Tall, Mixed, DoubleTall, DoubleLow, Overhead };
+    constexpr std::array pattern{Row::Low, Row::Overhead, Row::Tall, Row::Low, Row::Mixed,
+                                 Row::DoubleTall, Row::Low, Row::DoubleLow, Row::Overhead, Row::Low};
+    constexpr std::array<std::size_t, 4> openings{1, 2, 1, 0};
+    const Row row = pattern[rowPattern_];
+    const auto addWall = [&](double x, double height) {
         boxes_.push_back({
             {x - obstacleHalfWidth, groundY, centerZ - obstacleHalfDepth},
             {x + obstacleHalfWidth, groundY + height, centerZ + obstacleHalfDepth}
         });
     };
-    if (rowPattern_ == 3 || rowPattern_ == 5) {
+    if (row == Row::Overhead) {
+        boxes_.push_back({
+            {-trackWidth / 2, overheadBarrierClearance, centerZ - obstacleHalfDepth},
+            {trackWidth / 2, tallObstacleHeight, centerZ + obstacleHalfDepth}
+        });
+    } else if (row == Row::Mixed || row == Row::DoubleTall || row == Row::DoubleLow) {
+        bool secondWall = false;
         for (std::size_t index = 0; index < laneCenters.size(); ++index) {
-            if (index != openLane_) addWall(laneCenters[index]);
+            if (index == openings[openingPattern_]) continue;
+            const bool tall = row == Row::DoubleTall || (row == Row::Mixed && secondWall);
+            addWall(laneCenters[index], tall ? tallObstacleHeight : obstacleHeight);
+            secondWall = true;
         }
-        openLane_ = (openLane_ + 1) % laneCenters.size();
+        openingPattern_ = (openingPattern_ + 1) % openings.size();
     } else {
         std::uniform_int_distribution<std::size_t> lane(0, laneCenters.size() - 1);
-        addWall(laneCenters[lane(random_)]);
+        addWall(laneCenters[lane(random_)], row == Row::Tall ? tallObstacleHeight : obstacleHeight);
     }
-    rowPattern_ = (rowPattern_ + 1) % 8;
+    rowPattern_ = (rowPattern_ + 1) % pattern.size();
 }
 }

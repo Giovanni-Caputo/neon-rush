@@ -2,19 +2,21 @@
 
 Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integrantes: Giovanni Caputo, Gabriel e Guilherme. Professor: Leonardo Henrique da Costa Longo. Apresentação em 07/01 às 14h. O briefing inicial registra submissão em 16/12/2026 às 23h59. Confirme o prazo vigente no Classroom.
 
-A versão 3D tem pista de três faixas, obstáculos, colisão e pontuação por distância.
+A release **Corrida Lunar (Reconstrução)** foi recompilada com o código deste repositório, usando como referência o ZIP Final anterior. O [comparativo](docs/COMPARACAO.md) registra os testes lado a lado e as diferenças observadas.
 
-O placar mostra a distância em metros e soma 100 pontos por moeda dourada. A velocidade base sobe a cada 90 m até o nível 6. **Espaço** aciona os jatos verticais para passar sobre as barreiras vermelhas. A seta verde marca a faixa livre antes de cada fileira dupla. Desvie das paredes altas violetas.
+O placar soma um ponto por metro e 100 por moeda dourada. A velocidade cresce gradualmente e o nível sobe a cada quilômetro. **Espaço** aciona os jatos para passar sobre barreiras vermelhas. Passe por baixo das travessas amarelas, desvie das paredes altas violetas e siga a abertura marcada nas fileiras duplas.
 
-Cada cristal ciano carrega 25% do nitro. O primeiro fica perto dos 188 m e os seguintes aparecem a cada 144 m. Com 100% de carga, pressione **B** para ganhar quatro segundos de aceleração e invulnerabilidade. O carro pisca nos dois segundos finais.
+Cada cristal ciano carrega 25% do nitro. Com a carga completa, pressione **B** para ganhar aceleração e invulnerabilidade. A duração inicial é de quatro segundos e aumenta um segundo a cada 25 moedas na mesma corrida. O carro pisca nos dois segundos finais. O recorde permanece enquanto o jogo estiver aberto.
 
-**F3** mostra o tempo entre quadros, o maior intervalo observado e o tempo gasto nas chamadas de desenho e troca de buffers. Compare os valores durante uma partida. Um pico entre quadros com tempo baixo de desenho indica um atraso fora desse trecho medido. O jogo abre com detalhes reduzidos nos prédios. **F4** alterna os detalhes e reinicia a medição do pico.
+**F3** mostra o tempo entre quadros, o maior intervalo observado e o tempo gasto nas chamadas de desenho e troca de buffers. **F4** alterna os detalhes dos prédios e reinicia a medição do pico.
 
 ## Compilação e testes
 
 ### Windows nativo
 
-Baixe o ZIP para Windows x64 em [Releases](https://github.com/Giovanni-Caputo/neon-rush/releases), extraia a pasta inteira e abra `NeonRush.exe`. As DLLs do pacote devem ficar junto do executável. O jogo abre diretamente no Windows.
+Baixe o [ZIP da versão reconstruída](https://github.com/Giovanni-Caputo/neon-rush/releases/download/final-reconstruido/NeonRush-Windows-x64-Reconstruido.zip), extraia a pasta inteira e abra `NeonRush.exe`. Mantenha as DLLs e `trilha.wav` ao lado do executável. Use as setas verticais e Enter no menu, A/D ou setas laterais na pista e P para pausar.
+
+A trilha *On Synthwave*, de Janevo, é a mesma faixa em loop do ZIP Final de referência. O arquivo de licença acompanha o pacote. Ao compilar do fonte, copie `trilha.wav` do pacote do jogo para o diretório do executável se quiser ouvir a trilha.
 
 Para compilar a partir do código no terminal **MSYS2 UCRT64**, dentro da pasta do projeto:
 
