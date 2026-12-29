@@ -2,16 +2,44 @@
 
 **07/01 às 14h** · Computação Gráfica · UNESP — IBILCE
 
+## Revisões antes da entrega
+
+As tarefas abaixo são propostas para o ensaio. Registrem como concluído apenas o que cada integrante executar.
+
+| Integrante | Revisão e teste | Evidência para registrar |
+|---|---|---|
+| Giovanni | Ensaiar os slides 1 e 2 e pilotar a demo. Conferir abertura do ZIP, controles, salto e o placar de distância e moedas. Reunir os resultados do grupo. | Sequência da demo ensaiada e ocorrências a corrigir. |
+| Gabriel | Ler a parte de câmera, projeção, viewport e objetos em [scene.cpp](../src/scene.cpp) e conferir os buffers em [main.cpp](../src/main.cpp). Abrir a mesma versão do ZIP, alargar e estreitar a janela e minimizar e restaurar. Observar proporções, oclusão de objetos e rotação das moedas. | Uma captura em duas proporções ou uma nota com o tamanho das janelas e o que observou. Se notar distorção ou problema na restauração, anotar como reproduzir. |
+| Guilherme | Extrair o ZIP em outro Windows, abrir NeonRush.exe e testar Enter, A/D ou setas, a abertura sinalizada numa parede dupla, pausa com P, derrota, reinício com R e encerramento por Esc ou X. Conferir se distância e moedas zeram no reinício. | Máquina usada, versão do ZIP e resultado de cada ação. Se houver travada, anotar o pico em F3 e em que momento ocorreu. |
+
+Se o tempo permitir, Guilherme também testa o nitro. Registrar carga por cristal, ativação com B e o aviso visual antes de acabar. Para cada teste, anotar **passou**, **falhou** ou **pendente**, com uma observação curta. As falas abaixo descrevem o funcionamento do jogo. Resultados de testes entram na apresentação só depois de conferidos.
+
 ## Seis slides e falas
 
-| Slide | Integrante | Fala |
-|---|---|---|
-| 1. Neon Rush | Giovanni | “O Neon Rush é um infinity runner 3D. Você controla um carro numa cidade lunar e tenta ir o mais longe possível desviando de barreiras.” |
-| 2. Como se joga | Giovanni | “A/D e as setas trocam de faixa. Espaço aciona os jatos. A distância aparece em metros e cada moeda vale 100 pontos. Quatro cristais enchem o nitro, que é ativado com B.” |
-| 3. Câmera e projeção | Gabriel | “A câmera fica atrás e acima do carro. A perspectiva dá profundidade, e a viewport acompanha o tamanho da janela. Usamos o depth buffer para oclusão e o double buffering para apresentar o quadro.” |
-| 4. Modelagem e transformações | Gabriel | “Faces planas, cubos e cilindros compõem a cena. A translação posiciona os objetos, a escala define o tamanho e a rotação aparece nas moedas. A pilha de matrizes isola as transformações de cada objeto.” |
-| 5. Movimento e obstáculos | Guilherme | “As marcações se deslocam e os prédios se repetem. As barreiras surgem no fundo e são removidas depois de passar. A seta verde indica a abertura na parede dupla. A velocidade aumenta a cada 90 metros até o nível seis.” |
-| 6. Colisão e demonstração | Guilherme | “As caixas AABB permitem verificar se o carro e a barreira se encontram durante um passo. A colisão encerra a partida, salvo com o nitro ativo. Agora vamos ver uma corrida e reiniciar na mesma janela.” |
+**1. Neon Rush**
+
+Giovanni — O Neon Rush é um jogo de corrida infinita em 3D, feito em C++17 e OpenGL. A proposta é atravessar uma cidade lunar e percorrer a maior distância possível enquanto as barreiras se aproximam.
+
+**2. Como se joga**
+
+Giovanni — A/D e as setas trocam de faixa. Espaço aciona os jatos. A distância aparece em metros e cada moeda vale 100 pontos. Cada cristal dá 25% de carga. Com quatro, B ativa o nitro por quatro segundos. Agora o Gabriel vai explicar como o código monta a cena.
+
+**3. Câmera e projeção**
+
+Gabriel — A câmera fica atrás e acima do carro. X representa a lateral, Y é a altura e Z segue a pista. A perspectiva usa uma abertura vertical de 60 graus. No redimensionamento, o jogo atualiza a viewport e a proporção da projeção. O buffer de profundidade resolve o que fica na frente e o double buffering apresenta o quadro pronto.
+
+**4. Modelagem e transformações**
+
+Gabriel — Faces planas, cubos e cilindros compõem a cena. Na moeda, a matriz T × R × S aplica escala e rotação antes de levar o objeto à sua posição na pista. Isso faz a moeda girar em torno do próprio centro. Na demo, reparem também no tamanho aparente das barreiras conforme elas se aproximam.
+
+**5. Movimento e obstáculos**
+
+Guilherme — Enquanto a corrida avança, as marcas da pista se deslocam e os prédios reaparecem ao fundo. O jogo gera fileiras de barreiras a cada 24 metros. Nas duplas, a seta indica a faixa aberta. A velocidade sobe a cada 90 metros até o nível 6, o que reduz o tempo para desviar.
+
+**6. Colisão e demonstração**
+
+Guilherme — A colisão usa caixas alinhadas aos eixos e considera o movimento dentro de cada atualização. Se uma barreira atravessar a posição do carro entre dois quadros, o teste ainda consegue detectar a batida. Na demo, o Giovanni vai deixar o carro bater, mostrar o placar final e pressionar R para reiniciar na mesma janela.
+
 
 ## Demonstração ao vivo
 
