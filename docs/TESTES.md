@@ -24,8 +24,14 @@ AABB cobre separação completa, sobreposição, toque de face e vértice, conte
 | Redimensionamento | Alterar proporção, minimizar e restaurar. A perspectiva preserva proporção e o loop continua. |
 | Windows e distribuição | Executar `make test` e `make app` no UCRT64. Validar o pacote em um segundo computador Windows com as DLLs necessárias. |
 
-Os testes gráficos aguardam a integração manual. A compilação UCRT64 e a execução nativa Windows ficaram pendentes nesta sessão, pois o ambiente de compilação Windows não foi localizado.
+Os itens da tabela são o plano de aceitação original. A situação atual está na seção de auditoria.
 
 ## Fase 2 — auxiliar de colisão
 
 `make -j2 test` passou em uma cópia no volume Linux do WSL. Oito novos casos cobrem atravessamento, simetria, contato no fim do passo, contato fora do passo, velocidade relativa nula, faixa vizinha, intervalos de sobreposição disjuntos e sobreposição inicial. A validação em partida segue pendente.
+
+## Auditoria da versão Windows
+
+A tag `windows-x64-2026-12-10` aponta para `8973191`. O ZIP público coincide com o ZIP local e o executável extraído coincide com o binário nativo local. Uma recompilação limpa do commit no UCRT64 passou nos testes e produziu as mesmas seções de código e dados. O pacote abriu com o driver OpenGL da AMD e encerrou pelo X com código 0, com PATH restrito aos diretórios do Windows.
+
+Ainda pendentes em uma partida nativa: comparar travadas com F3, testar o ZIP em outro computador, confirmar Esc e redimensionamento, testar coleta e fim do nitro, pontuação das moedas, reset e rotas no nível 6. O pico de 2,5 s observado no WSL não estabelece o desempenho da versão Windows.

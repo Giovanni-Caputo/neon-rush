@@ -1,6 +1,6 @@
 # Neon Rush
 
-Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integrantes: Giovanni Caputo, Gabriel e Guilherme. Professor: Leonardo Henrique da Costa Longo. Entrega em 16/12/2026 até 23h59, horário de São Paulo.
+Infinity Runner 3D de Computação Gráfica da UNESP — IBILCE, 2026/2. Integrantes: Giovanni Caputo, Gabriel e Guilherme. Professor: Leonardo Henrique da Costa Longo. Apresentação em 07/01 às 14h. O briefing inicial registra submissão em 16/12/2026 às 23h59. Confirme o prazo vigente no Classroom.
 
 A versão 3D tem pista de três faixas, obstáculos, colisão e pontuação por distância.
 

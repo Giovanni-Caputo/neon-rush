@@ -1,5 +1,7 @@
 # Plano de trabalho
 
+O planejamento abaixo registra as etapas iniciais. Para a apresentação de 07/01 às 14h e o checklist de fechamento, consulte [APRESENTACAO.md](APRESENTACAO.md).
+
 | Frente | Responsável | Tarefas e critérios |
 |---|---|---|
 | 1 — Base gráfica, jogador e câmera | A definir | Criar janela e loop FreeGLUT, integrar perspectiva, câmera e viewport, mapear teclas normais e especiais e implementar transição lateral. Demonstrar A/D e setas, limites de faixa, resize e encerramento por Esc e pelo botão da janela. |
